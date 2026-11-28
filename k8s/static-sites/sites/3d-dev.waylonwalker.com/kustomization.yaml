@@ -5,7 +5,7 @@ kind: Kustomization
 # Change count to 1 to resume this dev site through Argo CD.
 replicas:
   - name: web
-    count: 0
+    count: 1
 
 components:
   - ../../components/telemetry
