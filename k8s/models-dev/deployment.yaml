@@ -17,7 +17,7 @@ spec:
       labels: *labels
     spec:
       imagePullSecrets:
-        - name: registry-pull
+        - name: cluster-regcred
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
