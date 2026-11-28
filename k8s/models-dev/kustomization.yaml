@@ -11,4 +11,4 @@ resources:
 images:
   - name: registry.wayl.one/models
     newName: registry.wayl.one/models
-    newTag: "dev-20261128-polished-r1"
+    newTag: "dev-workshop-menu-20261128235131"
