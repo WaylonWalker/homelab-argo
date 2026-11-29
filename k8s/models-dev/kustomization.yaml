@@ -11,4 +11,4 @@ resources:
 images:
   - name: registry.wayl.one/models
     newName: registry.wayl.one/models
-    newTag: "dev-a9decfd-headers"
+    newTag: "7d7dc91"
