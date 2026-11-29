@@ -5,7 +5,9 @@ namespaceOverride: markata-docs
 
 podSecurityContext:
   fsGroup: 1000
-  fsGroupChangePolicy: OnRootMismatch
+  # The source PVC can contain Git metadata created by an earlier pod. Apply
+  # the group recursively so the non-root initializer can update its reflogs.
+  fsGroupChangePolicy: Always
 
 nodeSelector:
   kubernetes.io/hostname: falcon3

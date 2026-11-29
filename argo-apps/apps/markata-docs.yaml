@@ -6,6 +6,16 @@ metadata:
   labels:
     app.kubernetes.io/part-of: markata
     app.kubernetes.io/environment: production
+  annotations:
+    argocd-image-updater.argoproj.io/image-list: builder=ghcr.io/waylonwalker/markata-go-builder
+    argocd-image-updater.argoproj.io/builder.allow-tags: regexp:^sha-[0-9a-f]{7,40}$
+    argocd-image-updater.argoproj.io/builder.update-strategy: newest-build
+    argocd-image-updater.argoproj.io/builder.helm.image-name: builderAdmin.builderImage.name
+    argocd-image-updater.argoproj.io/builder.helm.image-tag: builderAdmin.builderImage.tag
+    argocd-image-updater.argoproj.io/write-back-method: git:create-pr
+    argocd-image-updater.argoproj.io/git-branch: image-updates
+    argocd-image-updater.argoproj.io/git-base-branch: main
+    argocd-image-updater.argoproj.io/git-write-back-target: helmvalues:k8s/markata-docs/helm-values.yaml
 spec:
   project: default
   sources:
