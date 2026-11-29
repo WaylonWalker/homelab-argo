@@ -52,6 +52,8 @@ build:
 
 builderAdmin:
   enabled: true
+  strategy:
+    type: Recreate
   fast: false
   buildOnStartupRevisionChange: true
   releases:
