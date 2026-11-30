@@ -11,7 +11,7 @@ spec:
     path: k8s/galleries-prod
   destination:
     server: https://kubernetes.default.svc
-    namespace: walkershare
+    namespace: galleries
   syncPolicy:
     syncOptions:
-      - CreateNamespace=false
+      - CreateNamespace=true

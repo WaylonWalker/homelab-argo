@@ -74,4 +74,4 @@ data:
 kind: ConfigMap
 metadata:
   name: galleries-source-backup
-  namespace: walkershare
+  namespace: galleries

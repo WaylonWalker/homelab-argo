@@ -76,7 +76,6 @@ spec:
               volumeMounts:
                 - name: source
                   mountPath: /photos
-                  subPath: rhiannon/Photography
                   readOnly: true
                 - name: archives
                   mountPath: /archives
@@ -86,7 +85,7 @@ spec:
           volumes:
             - name: source
               persistentVolumeClaim:
-                claimName: walkershare-pvc
+                claimName: galleries-prod-source
                 readOnly: true
             - name: archives
               persistentVolumeClaim:
