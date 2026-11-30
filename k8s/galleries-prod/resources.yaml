@@ -141,7 +141,6 @@ kind: Ingress
 metadata:
   name: galleries-prod
   annotations:
-    cert-manager.io/cluster-issuer: "letsencrypt-dns"
     traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
 spec:
   ingressClassName: traefik
