@@ -1,0 +1,137 @@
+# Generated from the Galleries Helm chart at revision 29c8140d39a1d640148d4edb3b13618cca638490.
+---
+# Source: galleries/templates/resources.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: galleries-staging
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: galleries-staging
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+              app.kubernetes.io/instance: traefik-kube-system
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress: []
+---
+# Source: galleries/templates/resources.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: galleries-staging-data
+  annotations:
+    helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: "longhorn-backup"
+  resources:
+    requests:
+      storage: "5Gi"
+---
+# Source: galleries/templates/resources.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: galleries-staging
+  labels:
+    app.kubernetes.io/name: galleries-staging
+spec:
+  selector:
+    app.kubernetes.io/name: galleries-staging
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+# Source: galleries/templates/resources.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: galleries-staging
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: galleries-staging
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: galleries-staging
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: falcon3
+        walkershare: "true"
+      imagePullSecrets:
+        - name: galleries-registry-pull
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: galleries
+          image: "registry.wayl.one/galleries@sha256:9166375149540196e6092b82208eb5573dce8d31640a63bed0ead7cc951c3cd5"
+          imagePullPolicy: IfNotPresent
+          args: [serve]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: GALLERIES_ORIGIN
+              value: "http://localhost:8080"
+          resources:
+            limits:
+              memory: 3Gi
+            requests:
+              cpu: 250m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: source
+              mountPath: /photos
+              subPath: "rhiannon/Photography-Staging"
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+          startupProbe:
+            httpGet: {path: /startupz, port: http}
+            periodSeconds: 2
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+      volumes:
+        - name: source
+          persistentVolumeClaim:
+            claimName: walkershare-pvc
+        - name: data
+          persistentVolumeClaim:
+            claimName: galleries-staging-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 2Gi
