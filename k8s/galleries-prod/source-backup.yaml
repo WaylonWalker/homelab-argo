@@ -28,7 +28,7 @@ kind: CronJob
 metadata:
   name: galleries-source-backup
 spec:
-  schedule: "0 1 * * *"
+  schedule: "45 1 * * *"
   timeZone: Etc/UTC
   concurrencyPolicy: Forbid
   failedJobsHistoryLimit: 3
