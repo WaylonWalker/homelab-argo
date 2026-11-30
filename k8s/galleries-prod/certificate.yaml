@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: galleries-rhiannonwalker-tls
+spec:
+  secretName: galleries-rhiannonwalker-tls
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt-dns
+  dnsNames:
+    - galleries.rhiannonwalker.com

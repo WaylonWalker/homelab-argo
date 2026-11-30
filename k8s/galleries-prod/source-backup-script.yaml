@@ -5,11 +5,13 @@ data:
     import stat
     import tarfile
     import tempfile
+    import time
     from datetime import datetime, timezone
     from pathlib import Path
 
     destination = Path("/archives")
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    started = datetime.now(timezone.utc)
+    stamp = started.strftime("%Y%m%dT%H%M%S")
     target = destination / f"photography-{stamp}.tar"
     fd, temporary = tempfile.mkstemp(prefix=".incomplete-", dir=destination)
     try:
@@ -60,7 +62,16 @@ data:
     for older in sorted(destination.glob("photography-*.tar"), reverse=True)[2:]:
         older.unlink()
     print(f"Source backup complete. Archive size is {target.stat().st_size} bytes.")
+
+    # Keep this PVC attached while the cluster's 02:00 UTC Longhorn backup starts.
+    # Longhorn skips detached PVCs. Manual runs outside this window exit normally.
+    window_start = started.replace(hour=1, minute=45, second=0, microsecond=0)
+    window_end = started.replace(hour=2, minute=20, second=0, microsecond=0)
+    if window_start <= started < window_end:
+        remaining = (window_end - datetime.now(timezone.utc)).total_seconds()
+        if remaining > 0:
+            time.sleep(remaining)
 kind: ConfigMap
 metadata:
   name: galleries-source-backup
-  namespace: walkershare
+  namespace: galleries

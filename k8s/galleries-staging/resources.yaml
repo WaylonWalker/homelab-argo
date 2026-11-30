@@ -110,7 +110,6 @@ spec:
           volumeMounts:
             - name: source
               mountPath: /photos
-              subPath: "rhiannon/Photography-Staging"
             - name: data
               mountPath: /data
             - name: tmp
@@ -128,7 +127,7 @@ spec:
       volumes:
         - name: source
           persistentVolumeClaim:
-            claimName: walkershare-pvc
+            claimName: galleries-staging-source
         - name: data
           persistentVolumeClaim:
             claimName: galleries-staging-data
