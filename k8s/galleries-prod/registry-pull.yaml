@@ -1,0 +1,16 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: galleries-prod-registry-pull
+  namespace: walkershare
+spec:
+  encryptedData:
+    .dockerconfigjson: AgA7TY3ESL0f3nzTZDr23Z+BPS4E9/KOPzo5LIMxjgx4gDVQ/E5W8lwM8rXT1Vzk4EkaWfNDGD8KkmA8EM8+P+2ZYfDNNHNMmRZei0NixiDq3yHbASpJUFNj23aoS23H7Ovl6R6WfIDWOQBFmyYJQhvKgSaKJNFoKsqMOtuH5TIc9Cgg3yladHUsdxGtL59Zwh4T1Vc/q7E+tHxp6AI7M3ciLt/8ck0swr07ZL/GnULAIExHDENIwLgzJyV6ERESkLU6w3LR3wdJVH24ZQyjLKcvjEXoSB5iToiD1ZOIQOtH2DC6mdQFmbmDZC/AlySoy2jzWTJeiYLlwz3CR3BswlEXJOicGygiDd2esgqlb5bPtuWZtNDhY3fkZNgBK5rABwgdp23e6vhXhVbjy1IXwwTA6zvNSIA3FzeiwCNo3E6L3O8kydPmL4yZVgg+oZ7eNpvSL4jtTy3EadRLal78FC7H1YkkQs5IiA2XV1Npz247bwKYjp+ACgw796SWK+hii2OgSREsQCOPx4+wjbkpmLfvNLuw9UxjfnreESSuQfuMMHkhwZtSPndofEo3vW+fU8Y2H300OUSjQ/au7dAWWrDEeSxgyM2nyLQdwYKIVMRT9lDV2CtzAOR3dDdwtz3MHpEoddHHHX9MwmrNApj+JX+TwPR1p0WLLfUxz4kKr3q6/6DG0Zo9S1JGbuxHnFFK94zu2tpNU1Cgk3G0PQ1QtpVjU4sIdFl8aP4tiQ0dnAgHTTR0MmXcu8nf7DmY34e373u24aMAhAQXizT1cEylHwrFgX9cDZYg0lN5bgI5qk2iu941mTimRJw3fq0yT5aeakdVHW8lE94GSWH1QKg07O98PXtsAUE+AdIa3fIMvFJw/6Meu6atXm4cjMyYVSqzI/XgVTz/i23Re9AUDwDNV3c9xWPztEx9vmxye6YXq03Uhqaux17mDCw46WEACEpXeohB++tgXZbg8kkk16ApU10OBq9+pLyCOwe0BbjtabxvS/m8x+cwFlCrXqcXQf1eK46AndfxEFKZFugFvIY29+oZx+2xUMYkXO2lTfuXezFjIXLYhMaPV5ylACws59PnfSDkCMTI
+  template:
+    metadata:
+      annotations:
+        argocd.argoproj.io/sync-wave: "-1"
+      name: galleries-prod-registry-pull
+      namespace: walkershare
+    type: kubernetes.io/dockerconfigjson

@@ -1,0 +1,66 @@
+apiVersion: v1
+data:
+  backup.py: |
+    import os
+    import stat
+    import tarfile
+    import tempfile
+    from datetime import datetime, timezone
+    from pathlib import Path
+
+    destination = Path("/archives")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    target = destination / f"photography-{stamp}.tar"
+    fd, temporary = tempfile.mkstemp(prefix=".incomplete-", dir=destination)
+    try:
+        with os.fdopen(fd, "wb") as output:
+            with tarfile.open(fileobj=output, mode="w|") as archive:
+                for folder, dirs, files, dirfd in os.fwalk("/photos", follow_symlinks=False):
+                    relative = Path(folder).relative_to("/photos")
+                    for directory in dirs[:]:
+                        info = os.stat(directory, dir_fd=dirfd, follow_symlinks=False)
+                        if not stat.S_ISDIR(info.st_mode):
+                            dirs.remove(directory)
+                            continue
+                        entry = tarfile.TarInfo(str(relative / directory))
+                        entry.type = tarfile.DIRTYPE
+                        entry.mode = stat.S_IMODE(info.st_mode)
+                        entry.uid, entry.gid, entry.mtime = info.st_uid, info.st_gid, info.st_mtime
+                        archive.addfile(entry)
+                    for name in files:
+                        if name.startswith((".galleries-write-", ".upload-")):
+                            continue
+                        info = os.stat(name, dir_fd=dirfd, follow_symlinks=False)
+                        if not stat.S_ISREG(info.st_mode):
+                            continue
+                        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+                        with os.fdopen(os.open(name, flags, dir_fd=dirfd), "rb") as original:
+                            if not stat.S_ISREG(os.fstat(original.fileno()).st_mode):
+                                raise RuntimeError("Source changed while opening it")
+                            opened = os.fstat(original.fileno())
+                            entry = tarfile.TarInfo(str(relative / name))
+                            entry.size = opened.st_size
+                            entry.mode = stat.S_IMODE(opened.st_mode)
+                            entry.uid, entry.gid, entry.mtime = opened.st_uid, opened.st_gid, opened.st_mtime
+                            archive.addfile(entry, original)
+                            after = os.fstat(original.fileno())
+                            if (opened.st_size, opened.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+                                raise RuntimeError("Source changed while making its backup")
+            output.flush()
+            os.fsync(output.fileno())
+        os.rename(temporary, target)
+        folder = os.open(destination, os.O_DIRECTORY)
+        try:
+            os.fsync(folder)
+        finally:
+            os.close(folder)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+    for older in sorted(destination.glob("photography-*.tar"), reverse=True)[2:]:
+        older.unlink()
+    print(f"Source backup complete. Archive size is {target.stat().st_size} bytes.")
+kind: ConfigMap
+metadata:
+  name: galleries-source-backup
+  namespace: walkershare
