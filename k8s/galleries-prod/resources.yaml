@@ -1,4 +1,4 @@
-# Generated from the Galleries Helm chart at revision d767b29a5005c93f94d307eecb104044625e4a17.
+# Generated from the Galleries Helm chart at revision e5f1a06cbadcf925b71de61c9defa0329e23e7b7.
 ---
 # Source: galleries/templates/resources.yaml
 apiVersion: networking.k8s.io/v1
@@ -87,7 +87,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: galleries
-          image: "registry.wayl.one/galleries@sha256:7b394b340a41410c9930ca72fcb5464b88061a3e42863af70bc67b73f2f7899f"
+          image: "registry.wayl.one/galleries@sha256:bb1c508509d6add64c2410d0589acbfc7954c004d61eb9d6234a131eb77efb83"
           imagePullPolicy: IfNotPresent
           args: [serve]
           ports:
