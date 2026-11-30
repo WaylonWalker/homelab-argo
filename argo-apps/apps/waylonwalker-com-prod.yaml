@@ -13,7 +13,7 @@ spec:
       targetRevision: HEAD
       path: k8s/waylonwalker-com/waylonwalker-com-prod
     - repoURL: 'https://github.com/WaylonWalker/markata.git'
-      targetRevision: aae31b7c0fb357ecc10136b0feac93a026931572
+      targetRevision: 8eb00fe0680e2032c0bd3ecfcfe215fcd0a63d8f
       path: helm-chart
       helm:
         values: |
@@ -84,9 +84,9 @@ spec:
             # Disable the archive-based CronJob because no source archive is configured.
             enabled: false
             fetchImage:
-              tag: sha-a36deb9
+              tag: sha-8eb00fe
             builderImage:
-              tag: sha-a36deb9
+              tag: sha-8eb00fe
             fast: false
             successfulJobsHistoryLimit: 3
             failedJobsHistoryLimit: 3
@@ -243,7 +243,7 @@ spec:
           search:
             enabled: true
             image:
-              tag: sha-aae31b7
+              tag: sha-8eb00fe
             resources:
               requests:
                 # Fit the rolling search replacement before the builder starts.
