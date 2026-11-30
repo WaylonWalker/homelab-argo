@@ -72,6 +72,9 @@ builderAdmin:
     branch: main
     depth: 1
     image: alpine/git:2.47.2
+    # Safe here because the builder is single-replica with Recreate and the
+    # scheduled build job is disabled, so init has exclusive checkout access.
+    recoverStaleHeadLock: true
   webhook:
     enabled: true
     branch: main
