@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: galleries-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/waylonwalker/homelab-argo
+    targetRevision: HEAD
+    path: k8s/galleries-prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: walkershare
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=false
