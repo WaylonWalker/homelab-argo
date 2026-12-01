@@ -271,8 +271,11 @@ metadata:
   namespace: dropper
 spec:
   schedule: "0 0 * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
+      ttlSecondsAfterFinished: 604800
       template:
         spec:
           containers:

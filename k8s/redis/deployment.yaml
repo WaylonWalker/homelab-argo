@@ -296,6 +296,7 @@ spec:
   startingDeadlineSeconds: 600 # Allow job to start within 10 minutes of scheduled time
   jobTemplate:
     spec:
+      ttlSecondsAfterFinished: 604800
       activeDeadlineSeconds: 3600 # Kill job if it runs longer than 1 hour
       backoffLimit: 3 # Retry up to 3 times
       template:

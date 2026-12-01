@@ -45,6 +45,7 @@ spec:
   failedJobsHistoryLimit: 6
   jobTemplate:
     spec:
+      ttlSecondsAfterFinished: 172800
       template:
         spec:
           # tolerations:

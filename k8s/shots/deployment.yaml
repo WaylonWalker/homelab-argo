@@ -344,6 +344,7 @@ spec:
   failedJobsHistoryLimit: 2
   jobTemplate:
     spec:
+      ttlSecondsAfterFinished: 21600
       template:
         metadata:
           labels:

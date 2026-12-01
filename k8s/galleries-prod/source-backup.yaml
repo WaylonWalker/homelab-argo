@@ -35,6 +35,7 @@ spec:
   successfulJobsHistoryLimit: 2
   jobTemplate:
     spec:
+      ttlSecondsAfterFinished: 604800
       backoffLimit: 0
       activeDeadlineSeconds: 2700
       template:
