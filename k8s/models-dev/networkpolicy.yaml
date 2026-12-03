@@ -14,7 +14,7 @@ spec:
             matchLabels:
               kubernetes.io/metadata.name: kube-system
       ports:
-        - {protocol: TCP, port: 8080}
+        - {protocol: TCP, port: 8081}
   egress:
     - to:
         - namespaceSelector:
