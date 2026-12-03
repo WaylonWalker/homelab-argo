@@ -86,7 +86,7 @@ spec:
             fetchImage:
               tag: sha-b8c13b3
             builderImage:
-              tag: sha-3560419
+              tag: sha-14b4ec0
             fast: false
             successfulJobsHistoryLimit: 3
             failedJobsHistoryLimit: 3
