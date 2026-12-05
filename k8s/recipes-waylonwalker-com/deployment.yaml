@@ -126,6 +126,7 @@ spec:
               install -m 0700 -d /root/.ssh
               install -m 0600 /ssh/id_ed25519 /root/.ssh/id_ed25519
               install -m 0644 /ssh-known-hosts/known_hosts /root/.ssh/known_hosts
+              rm -rf /data/source
               git clone --branch main --single-branch \
                 ssh://git@forgejo.forgejo.svc.cluster.local:22/waylon/recipes.waylonwalker.com \
                 /data/source
