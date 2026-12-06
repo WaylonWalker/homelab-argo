@@ -38,6 +38,8 @@ spec:
               value: :8081
             - name: MODELS_SOLIDCRAFT_URL
               value: http://127.0.0.1:8080
+            - name: MODELS_SOLIDCRAFT_BASE_PATH
+              value: /
             - name: MODELS_LIBRARY_ROOT
               value: /library
             - name: MODELS_AUTH_MODE
