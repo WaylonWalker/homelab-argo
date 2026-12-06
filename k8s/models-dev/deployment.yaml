@@ -85,7 +85,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: solidcraft-web
-          image: ghcr.io/tangency-labs/solidcraft-web:latest
+          image: ghcr.io/tangency-labs/solidcraft-web@sha256:696000f4d0937f15d9d35b73ed08146c81510e2038fb5f7065a3a8272744b0ca
           imagePullPolicy: Always
           ports:
             - name: solidcraft-web
