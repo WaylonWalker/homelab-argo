@@ -17,7 +17,7 @@ spec:
       labels: *labels
     spec:
       imagePullSecrets:
-        - name: registry-pull
+        - name: cluster-regcred
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -32,10 +32,12 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
-              containerPort: 8080
+              containerPort: 8081
           env:
             - name: MODELS_LISTEN_ADDR
-              value: :8080
+              value: :8081
+            - name: MODELS_SOLIDCRAFT_URL
+              value: http://127.0.0.1:8080
             - name: MODELS_LIBRARY_ROOT
               value: /library
             - name: MODELS_AUTH_MODE
@@ -81,12 +83,41 @@ spec:
               mountPath: /library
             - name: tmp
               mountPath: /tmp
+        - name: solidcraft-web
+          image: ghcr.io/tangency-labs/solidcraft-web@sha256:696000f4d0937f15d9d35b73ed08146c81510e2038fb5f7065a3a8272744b0ca
+          imagePullPolicy: Always
+          ports:
+            - name: solidcraft-web
+              containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /, port: solidcraft-web}
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: solidcraft-tmp
+              mountPath: /tmp
       volumes:
         - name: library
           persistentVolumeClaim:
             claimName: models-library
         - name: tmp
           emptyDir: {}
+        - name: solidcraft-tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
 ---
 apiVersion: v1
 kind: Service
