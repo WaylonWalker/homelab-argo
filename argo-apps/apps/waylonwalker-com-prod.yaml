@@ -158,7 +158,8 @@ spec:
               requiredScope: markata-editor:admin
               workspace:
                 mode: separate
-                bootstrap: copy-legacy
+                # The full legacy checkout remains in the PVC backup.
+                bootstrap: clone
               dropperUploader:
                 enabled: true
                 existingSecretName: markata-editor-dropper-uploader
