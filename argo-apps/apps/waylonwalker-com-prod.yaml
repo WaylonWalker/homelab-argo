@@ -13,7 +13,7 @@ spec:
       targetRevision: HEAD
       path: k8s/waylonwalker-com/waylonwalker-com-prod
     - repoURL: 'https://github.com/WaylonWalker/markata.git'
-      targetRevision: b8c13b383636e5c25d80f6b0372aba463b1b1aea
+      targetRevision: 79480a6bad085561e329fbc8feb058df43657a37
       path: helm-chart
       helm:
         values: |
@@ -84,9 +84,9 @@ spec:
             # Disable the archive-based CronJob because no source archive is configured.
             enabled: false
             fetchImage:
-              tag: sha-71f0ea7
+              tag: sha-79480a6
             builderImage:
-              tag: sha-71f0ea7
+              tag: sha-79480a6
             fast: false
             successfulJobsHistoryLimit: 3
             failedJobsHistoryLimit: 3
@@ -126,6 +126,7 @@ spec:
 
           builderAdmin:
             enabled: true
+            buildOnStartupRevisionChange: false
             strategy:
               type: RollingUpdate
               rollingUpdate:
@@ -137,6 +138,10 @@ spec:
               trustedProxyCIDRs:
                 - 10.42.0.0/24
                 - 10.42.2.0/24
+            sourceGit:
+              enabled: true
+              repository: https://github.com/WaylonWalker/waylonwalker.com.git
+              branch: main
             ingress:
               enabled: true
               host: build.waylonwalker.com
@@ -151,6 +156,9 @@ spec:
             editor:
               enabled: true
               requiredScope: markata-editor:admin
+              workspace:
+                mode: separate
+                bootstrap: copy-legacy
               dropperUploader:
                 enabled: true
                 existingSecretName: markata-editor-dropper-uploader
@@ -230,20 +238,12 @@ spec:
               limits:
                 memory: 16Gi
                 ephemeral-storage: 20Gi
-            refreshTasks:
-              - name: reader-update
-                every: 30m
-                enqueueBuildOnSuccess: true
-                args:
-                  - --config
-                  - /data/source/markata-go.toml
-                  - reader
-                  - update
+            refreshTasks: []
 
           search:
             enabled: true
             image:
-              tag: sha-71f0ea7
+              tag: sha-79480a6
             resources:
               requests:
                 # Fit the rolling search replacement before the builder starts.
@@ -253,9 +253,9 @@ spec:
             # Source cache symlinks target /data/cache; keep search's cache pod-local.
             localCache:
               enabled: true
-            # Builder-admin initializes the new PVC checkout before search starts.
+            # Wait for the builder's clean source checkout before starting search.
             waitForSource:
-              enabled: false
+              enabled: true
 
           sourceArchive:
             bucket: unused-in-hostpath-mode
