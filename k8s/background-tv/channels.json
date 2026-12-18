@@ -1,0 +1,13 @@
+{
+  "channels": {
+    "all": {
+      "name": "All films",
+      "directory": ".",
+      "mode": "shuffle"
+    }
+  },
+  "overlays": {
+    "theme": "underground",
+    "density": "dynamic"
+  }
+}

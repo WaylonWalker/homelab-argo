@@ -1,0 +1,96 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: background-tv
+  labels:
+    app.kubernetes.io/name: background-tv
+spec:
+  replicas: 0 # Staged: do not scale until readiness checklist is complete.
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate # Single writer for the RWO kiosk state volume.
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: background-tv
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: background-tv
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: preview
+          # Deployment is intentionally blocked until an immutable image is supplied.
+          image: background-tv:unconfigured
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8090
+          env:
+            - name: BACKGROUND_TV_MEDIA_DIR
+              value: /media
+            - name: BACKGROUND_TV_CHANNEL_CONFIG
+              value: /config/channels.json
+            - name: BACKGROUND_TV_KIOSK_STATE
+              value: /data/kiosks.json
+            - name: BACKGROUND_TV_KIOSKS
+              value: display
+            - name: BACKGROUND_TV_PREVIEW_PUBLIC_ORIGIN
+              value: https://tv.wayl.one
+            - name: BACKGROUND_TV_DEVICE_PAIRING
+              value: "true"
+            # Match the actual Traefik pod source range; NetworkPolicy is mandatory.
+            - name: BACKGROUND_TV_HLAB_PROXY_CIDRS
+              value: "10.42.0.0/16"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: media
+              mountPath: /media
+              readOnly: true
+            - name: channels
+              mountPath: /config
+              readOnly: true
+            - name: kiosk-state
+              mountPath: /data
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+      volumes:
+        - name: media
+          persistentVolumeClaim:
+            claimName: background-tv-media # Provision against the actual media library before deployment.
+            readOnly: true
+        - name: channels
+          configMap:
+            name: background-tv-channels
+        - name: kiosk-state
+          persistentVolumeClaim:
+            claimName: background-tv-state

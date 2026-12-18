@@ -1,0 +1,45 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: background-tv
+spec:
+  entryPoints: [websecure]
+  tls:
+    secretName: background-tv-tls
+  routes:
+    - match: "Host(`tv.wayl.one`) && Path(`/display/api/pair/begin`)"
+      kind: Rule
+      priority: 120
+      middlewares:
+        - name: background-tv-strip-identity
+        - name: background-tv-pair-limit
+      services:
+        - name: background-tv
+          port: http
+    - match: "Host(`tv.wayl.one`) && (Path(`/pair`) || Path(`/kiosk`) || Path(`/display/pair.js`) || Path(`/display/watch.js`) || Path(`/display/watch.css`) || Path(`/display/themes.css`) || Path(`/display/api/pair/finish`) || Path(`/display/api/preview/channels`) || Path(`/display/api/preview/queue`) || Path(`/display/api/preview/scene`) || Path(`/display/api/kiosk`) || Path(`/display/api/kiosk/heartbeat`) || PathPrefix(`/display/media/`))"
+      kind: Rule
+      priority: 100
+      middlewares:
+        - name: background-tv-strip-identity
+      services:
+        - name: background-tv
+          port: http
+    - match: "Host(`tv.wayl.one`)"
+      kind: Rule
+      priority: 10
+      middlewares:
+        - name: background-tv-auth
+      services:
+        - name: background-tv
+          port: http
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: background-tv-tls
+spec:
+  secretName: background-tv-tls
+  dnsNames: [tv.wayl.one]
+  issuerRef:
+    name: letsencrypt-dns
+    kind: ClusterIssuer

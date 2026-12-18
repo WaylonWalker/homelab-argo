@@ -1,0 +1,18 @@
+# Staged registration only: intentional manual sync; no public route or running pod.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: background-tv
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/waylonwalker/homelab-argo
+    targetRevision: HEAD
+    path: k8s/background-tv
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: background-tv
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
