@@ -7,7 +7,7 @@ resources:
   - media-pv.yaml
   - networkpolicy.yaml
   - middleware.yaml
-  - ingress.yaml
+  - ingress-tunnel.yaml
 configMapGenerator:
   - name: background-tv-channels
     files:
