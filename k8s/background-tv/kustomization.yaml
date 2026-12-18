@@ -4,9 +4,10 @@ resources:
   - deployment.yaml
   - service.yaml
   - pvc.yaml
+  - media-pv.yaml
   - networkpolicy.yaml
   - middleware.yaml
-  # Activation only: - ingress.yaml
+  - ingress.yaml
 configMapGenerator:
   - name: background-tv-channels
     files:

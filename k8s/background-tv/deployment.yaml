@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: background-tv
 spec:
-  replicas: 0 # Staged: do not scale until readiness checklist is complete.
+  replicas: 1
   revisionHistoryLimit: 2
   strategy:
     type: Recreate # Single writer for the RWO kiosk state volume.
@@ -18,6 +18,10 @@ spec:
         app.kubernetes.io/name: background-tv
     spec:
       automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: background-tv-registry
+      nodeSelector:
+        kubernetes.io/hostname: falcon3
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
@@ -27,8 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: preview
-          # Deployment is intentionally blocked until an immutable image is supplied.
-          image: background-tv:unconfigured
+          image: registry.wayl.one/background-tv@sha256:de6ed4ef966540def9f5e78e038f3bc2cab8af9bb9ac1ba1f70008cd3fb57a8a
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -86,7 +89,7 @@ spec:
       volumes:
         - name: media
           persistentVolumeClaim:
-            claimName: background-tv-media # Provision against the actual media library before deployment.
+            claimName: background-tv-media
             readOnly: true
         - name: channels
           configMap:

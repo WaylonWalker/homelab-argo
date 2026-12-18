@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: background-tv-media-falcon3
+spec:
+  capacity:
+    storage: 6Ti
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  volumeMode: Filesystem
+  hostPath:
+    path: /mnt/main/media/media/iconic-action-sports
+    type: Directory
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - falcon3
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: background-tv-media
+  namespace: background-tv
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  volumeName: background-tv-media-falcon3
+  resources:
+    requests:
+      storage: 6Ti
