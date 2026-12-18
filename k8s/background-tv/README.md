@@ -1,35 +1,19 @@
-# Background TV (staged)
+# Background TV
 
-Manual-sync Argo CD registration for `tv.wayl.one`. The manifests are derived
-from the Background TV deployment templates, with no application source,
-credentials, media, or private catalog. The deployment is intentionally scaled
-to zero, the image is a placeholder, and neither ingress file is in the
-Kustomization. Do not enable autosync.
+Manual-sync Argo CD deployment for `tv.wayl.one`. The app image is pinned by
+digest. The media claim maps the read-only `/media/iconic-action-sports`
+directory from Jellyfin's Falcon 3 media disk. Registry credentials are
+provisioned in the namespace outside Git. Do not enable autosync.
 
-## Activation checklist
+## Runtime layout
 
-- Build the application from its trusted repository, push it to an approved
-  private registry, and replace the placeholder with the actual digest. If
-  required, provision a pull secret in the namespace (never check it in).
-- Provision `background-tv-media` in the destination namespace using the
-  approved media backing storage. The application mounts it read-only; UID
-  65532 must be able to read it. Configure channels and kiosk names.
-- Keep the separate Longhorn state PVC writable by UID 65532. Verify there
-  is one instance only; the state is single-writer and should survive restarts.
-- Register the app and `background-tv:manage` permission in hlab-auth.
-  Verify ForwardAuth emits the authenticated user ID and exact scope.
-- Verify Traefik pod namespace, labels, and source CIDRs and ensure the live
-  CNI enforces NetworkPolicy. Confirm non-Traefik pods cannot reach the service.
-- Confirm DNS, TLS, and the certificate issuer. Include `ingress.yaml` only
-  after validating the protected routing. Include `ingress-tunnel.yaml` only
-  when a trusted HTTPS tunnel is verified and its HTTP entrypoint is not
-  publicly reachable in plaintext.
-- Scale to one replica, review the Argo diff, then manually sync. Test that
-  anonymous or insufficiently scoped requests cannot control the server, paired
-  displays cannot control other devices, playback works, and pairing and
-  display preferences survive restarts. Do not loosen authentication or network
-  controls to make a failing test pass.
+- `background-tv-media` is a read-only hostPath PV on `falcon3` for
+  `/mnt/main/media/media/iconic-action-sports`.
+- `/data` uses the separate Longhorn `background-tv-state` claim.
+- The `background-tv-registry` pull secret is created from the cluster's
+  existing registry credential and must not be committed.
+- Human control routes require the `background-tv:manage` scope through
+  hlab-auth. Pairing and display routes use the app's scoped pairing cookies.
 
 The source for this deployment is the public GitOps repository, so Argo CD
-does not need credentials for the private application source repository.
-Only the container image needs a private registry pull path.
+does not need credentials for the application source repository.
