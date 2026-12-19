@@ -60,6 +60,7 @@ spec:
           containers:
             - name: reader-container
               image: registry.wayl.one/reader-waylonwalker-com:0.6.29
+              imagePullPolicy: Always
               env:
                 - name: CLOUDFLARE_API_TOKEN
                   valueFrom:
@@ -71,7 +72,5 @@ spec:
                       #     mountPath: /app/.markata.cache
           imagePullSecrets:
             - name: registry-pull
-          # if needed for force pull, turn this on
-          # imagePullPolicy: Always
           restartPolicy: OnFailure
           activeDeadlineSeconds: 1800
