@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: preview
-          image: registry.wayl.one/background-tv@sha256:3d2df100d1354ebba4528037312690cef8c2dc6fbb46c58b8dea2062381be624
+          image: registry.wayl.one/background-tv@sha256:7b3259e8ff9468ba0737d77e1517b3ea9f8d2e990d3751141dc463d7e47adaf1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
