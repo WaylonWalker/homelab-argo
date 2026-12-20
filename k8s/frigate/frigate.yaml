@@ -58,6 +58,29 @@ spec:
                     operator: In
                     values:
                       - "true"
+      initContainers:
+        # Seed the SQLite recording database from the legacy HDD volume on first
+        # start. The old volume remains intact as a rollback copy.
+        - name: seed-config-ssd
+          image: ghcr.io/blakeblackshear/frigate@sha256:9678a83a76e4730ac7d9ea7428370e32ae656d6b312aaad30d6c69f3fef14d35
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              if [ ! -f /config/frigate.db ]; then
+                for entry in frigate.db frigate.db-wal frigate.db-shm; do
+                  if [ -e "/config-legacy/$entry" ]; then
+                    cp -a "/config-legacy/$entry" "/config/"
+                  fi
+                done
+              fi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: config-legacy
+              mountPath: /config-legacy
+              readOnly: true
       containers:
         - env:
             - name: FRIGATE_RTSP_PASSWORD
@@ -133,6 +156,9 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
+            claimName: config-ssd
+        - name: config-legacy
+          persistentVolumeClaim:
             claimName: config
         - name: storage
           persistentVolumeClaim:
@@ -194,6 +220,22 @@ spec:
   volumeName: pv-hostpath-general-storage
   storageClassName: hostpath
 status: {}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: config-ssd
+  namespace: frigate
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 20Gi
+  volumeName: pv-hostpath-ssd-frigate-config
+  storageClassName: hostpath
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -278,6 +320,31 @@ spec:
   storageClassName: hostpath
   hostPath:
     path: /mnt/vault/nfs/general/pv/frigate4/frigate-config
+    type: DirectoryOrCreate
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: frigate-storage
+              operator: In
+              values:
+                - "true"
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-hostpath-ssd-frigate-config
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: hostpath
+  hostPath:
+    path: /var/lib/frigate-cache/frigate-config
     type: DirectoryOrCreate
   nodeAffinity:
     required:
