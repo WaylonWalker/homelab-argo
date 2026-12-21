@@ -15,7 +15,6 @@ from urllib.request import Request, urlopen
 DEFAULT_CAMERAS = (
     "anns-corner",
     "driveway",
-    "freezer",
     "front-door",
     "garage",
     "office",

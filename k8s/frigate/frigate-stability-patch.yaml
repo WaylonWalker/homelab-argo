@@ -36,7 +36,7 @@ spec:
                 fieldRef:
                   fieldPath: metadata.namespace
             - name: FRIGATE_MONITOR_CAMERAS
-              value: anns-corner,driveway,freezer,front-door,garage,office,utility-room-cam,front-doorbell
+              value: anns-corner,driveway,front-door,garage,office,utility-room-cam,front-doorbell
           ports:
             - name: metrics
               containerPort: 9101
