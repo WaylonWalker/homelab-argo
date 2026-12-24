@@ -25,7 +25,7 @@ builds leave the current public release in place.
 ## Before rollout
 
 1. Confirm the Markata Docker workflow published the builder image pinned in
-   `helm-values.yaml` (`sha-5017ab5`) before allowing Argo to reconcile.
+   `helm-values.yaml` (`sha-7ae38bc`) before allowing Argo to reconcile.
 2. Create the `markata-docs-builder-webhook` Kubernetes Secret in namespace
    `markata-docs`. It must contain a `webhook-secret` key with a random HMAC
    secret. Keep the value out of Git.

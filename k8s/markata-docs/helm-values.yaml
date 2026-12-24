@@ -47,7 +47,7 @@ storage:
 build:
   enabled: false
   builderImage:
-    tag: sha-aae31b7
+    tag: sha-7ae38bc
   fast: false
 
 builderAdmin:

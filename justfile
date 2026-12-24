@@ -754,13 +754,15 @@ update-markata-image-pin image_tag="" scope="all":
       argo-apps/apps/wyattbubbylee-com-prod.yaml
       argo-apps/apps/rhiannonwalker-com-prod.yaml
       k8s/homelab-docs/helm-values.yaml
+      k8s/markata-docs/helm-values.yaml
     )
     case "$scope" in
       all) files=("${all_files[@]}") ;;
       prod-builder) files=(argo-apps/apps/waylonwalker-com-prod.yaml) ;;
       homelab-docs) files=(k8s/homelab-docs/helm-values.yaml) ;;
+      markata-docs) files=(k8s/markata-docs/helm-values.yaml) ;;
       *)
-        echo "Usage: just update-markata-image-pin [sha-<published-commit>] [all|prod-builder|homelab-docs]" >&2
+        echo "Usage: just update-markata-image-pin [sha-<published-commit>] [all|prod-builder|homelab-docs|markata-docs]" >&2
         exit 1
         ;;
     esac
@@ -820,6 +822,9 @@ update-markata-image-pin image_tag="" scope="all":
       if [[ "$file" == "k8s/homelab-docs/helm-values.yaml" ]]; then
         expected_tag_count=2
       fi
+      if [[ "$file" == "k8s/markata-docs/helm-values.yaml" ]]; then
+        expected_tag_count=1
+      fi
       if [[ "$tag_count" != "$expected_tag_count" ]]; then
         echo "Expected $expected_tag_count Markata image tags in $file; found $tag_count." >&2
         exit 1
@@ -859,7 +864,7 @@ update-markata-image-pin image_tag="" scope="all":
       application/1-apps -n argocd --timeout=600s
 
     kubectl annotate application 1-apps -n argocd argocd.argoproj.io/refresh=hard --overwrite
-    apps=(waylonwalker-com-prod wyattbubbylee-com-prod rhiannonwalker homelab-docs)
+    apps=(waylonwalker-com-prod wyattbubbylee-com-prod rhiannonwalker homelab-docs markata-docs)
     for app in "${apps[@]}"; do
       kubectl annotate application "$app" -n argocd argocd.argoproj.io/refresh=hard --overwrite
       kubectl wait \
