@@ -6,7 +6,7 @@ Builder Admin; the Python-Markdown builder and dedicated docs images have been
 retired.
 
 - **Public site:** https://markata.waylonwalker.com and https://markata.dev
-- **Protected Builder Admin:** https://build.markata.waylonwalker.com
+- **Protected Builder Admin:** https://build.markata.dev
 - **Source:** public `WaylonWalker/markata` `main` branch
 - **Site config:** `/data/source/markata-docs.toml`
 - **Builder:** Markata Helm chart `builder-admin` with signed GitHub Push webhook

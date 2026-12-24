@@ -46,7 +46,8 @@ jobs:
             'MARKATA_GO_BUILDER_ADMIN_WEBHOOK_SECRET' \
             '/webhook' \
             'markata.waylonwalker.com' \
-            'markata.dev'; do
+            'markata.dev' \
+            'build.markata.dev'; do
             grep -Fq "$expected" /tmp/markata-docs-overlay.yaml /tmp/markata-docs-chart.yaml || {
               echo "Expected rendered resource value missing: $expected" >&2
               exit 1

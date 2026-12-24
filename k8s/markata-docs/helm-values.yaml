@@ -85,10 +85,10 @@ builderAdmin:
       - 10.42.0.0/16
   ingress:
     enabled: true
-    host: build.markata.waylonwalker.com
+    host: build.markata.dev
     ingressClassName: traefik
     annotations:
-      external-dns.alpha.kubernetes.io/hostname: build.markata.waylonwalker.com
+      external-dns.alpha.kubernetes.io/hostname: build.markata.dev
       cert-manager.io/cluster-issuer: letsencrypt-dns
     tls:
       enabled: true
