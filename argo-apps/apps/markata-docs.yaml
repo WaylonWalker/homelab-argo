@@ -22,15 +22,18 @@ spec:
     - repoURL: https://github.com/WaylonWalker/homelab-argo.git
       targetRevision: main
       ref: values
-    - repoURL: https://github.com/WaylonWalker/homelab-argo.git
-      targetRevision: main
-      path: k8s/markata-docs
+    # Keep the Helm source ahead of the Kustomize overlay so Image Updater
+    # v0.16 classifies this Application as Helm and can write build.builderImage
+    # back into helm-values.yaml.
     - repoURL: https://github.com/WaylonWalker/markata.git
       targetRevision: main
       path: helm-chart
       helm:
         valueFiles:
           - $values/k8s/markata-docs/helm-values.yaml
+    - repoURL: https://github.com/WaylonWalker/homelab-argo.git
+      targetRevision: main
+      path: k8s/markata-docs
   destination:
     server: https://kubernetes.default.svc
     namespace: markata-docs
