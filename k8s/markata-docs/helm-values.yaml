@@ -1,0 +1,121 @@
+project_identifier: markata-docs
+project_name: markata-docs
+environment: prod
+namespaceOverride: markata-docs
+
+podSecurityContext:
+  fsGroup: 1000
+  # The source PVC can contain Git metadata created by an earlier pod. Apply
+  # the group recursively so the non-root initializer can update its reflogs.
+  fsGroupChangePolicy: Always
+
+nodeSelector:
+  kubernetes.io/hostname: falcon3
+
+offline:
+  enabled: true
+
+# The documentation content does not use encrypted posts.
+markataEncryption:
+  secretName: ""
+
+ingress:
+  enabled: false
+  host: markata.waylonwalker.com
+  ingressClassName: traefik
+
+storage:
+  source:
+    mode: pvc
+    storageClassName: longhorn-build-fast
+    size: 3Gi
+    accessModes:
+      - ReadWriteOnce
+  site:
+    mode: pvc
+    existingClaimName: markata-docs-site
+    accessModes:
+      - ReadWriteOnce
+  cache:
+    enabled: false
+  search:
+    size: 1Gi
+    storageClassName: longhorn-build-fast
+    accessModes:
+      - ReadWriteOnce
+
+build:
+  enabled: false
+  builderImage:
+    name: ghcr.io/waylonwalker/markata-go-builder
+    tag: sha-50eac02
+  fast: false
+
+builderAdmin:
+  enabled: true
+  strategy:
+    type: Recreate
+  fast: false
+  buildOnStartupRevisionChange: true
+  releases:
+    keep: 7
+  history:
+    successfulBuilds: 30
+    failedBuilds: 30
+    refreshRuns: 30
+  buildTimeoutSeconds: 1800
+  historyDir: /data/site/.builder-admin
+  watch:
+    enabled: false
+  sourceGit:
+    enabled: true
+    repository: https://github.com/WaylonWalker/markata.git
+    branch: main
+    depth: 1
+    image: alpine/git:2.47.2
+    # Safe here because the builder is single-replica with Recreate and the
+    # scheduled build job is disabled, so init has exclusive checkout access.
+    recoverStaleHeadLock: true
+  webhook:
+    enabled: true
+    branch: main
+    existingSecretName: markata-docs-builder-webhook
+    existingSecretKey: webhook-secret
+  auth:
+    trustedProxyCIDRs:
+      - 10.42.0.0/16
+  ingress:
+    enabled: true
+    host: build.markata.dev
+    ingressClassName: traefik
+    annotations:
+      external-dns.alpha.kubernetes.io/hostname: build.markata.dev
+      cert-manager.io/cluster-issuer: letsencrypt-dns
+    tls:
+      enabled: true
+      secretName: markata-docs-builder-tls
+    auth:
+      enabled: true
+      internalUrl: http://hlab-auth.hlab-auth.svc.cluster.local:8000
+      publicAuthOrigin: https://auth.waylonwalker.com
+  networkPolicy:
+    enabled: true
+    traefikNamespace: kube-system
+    traefikNamespaceSelector:
+      kubernetes.io/metadata.name: kube-system
+    traefikPodSelector:
+      app.kubernetes.io/name: traefik
+      app.kubernetes.io/instance: traefik-kube-system
+
+search:
+  enabled: false
+  configPath: /data/source/markata-docs.toml
+
+site:
+  replicaCount: 2
+  image:
+    name: nginx
+    tag: "1.30.7-alpine@sha256:4d1d4ce08432dc7dfe4af762cb224ce6b5273ae878f41e020ea2425d02ea91a4"
+    pullPolicy: IfNotPresent
+  healthPath: /
+  use404Page: true
