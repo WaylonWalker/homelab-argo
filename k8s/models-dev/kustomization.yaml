@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - storage.yaml
+  - sealed-minio-secret.yaml
   - cnpg.yaml
   - deployment.yaml
   - middleware.yaml
@@ -11,4 +12,4 @@ resources:
 images:
   - name: registry.wayl.one/models
     newName: registry.wayl.one/models
-    newTag: "1f06599"
+    newTag: "13c3c6d"
