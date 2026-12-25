@@ -29,3 +29,9 @@ spec:
               cnpg.io/cluster: models-db
       ports:
         - {protocol: TCP, port: 5432}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - {protocol: TCP, port: 4317}

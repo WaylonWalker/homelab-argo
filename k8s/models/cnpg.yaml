@@ -14,9 +14,41 @@ spec:
       owner: models
   monitoring:
     enablePodMonitor: true
+  backup:
+    retentionPolicy: 30d
+    barmanObjectStore:
+      wal:
+        compression: gzip
+      data:
+        compression: gzip
+      endpointURL: "http://minio.minio.svc.cluster.local:9000"
+      destinationPath: "s3://models/db"
+      s3Credentials:
+        accessKeyId:
+          name: models-minio-secret
+          key: AWS_ACCESS_KEY_ID
+        secretAccessKey:
+          name: models-minio-secret
+          key: AWS_SECRET_ACCESS_KEY
+        region:
+          name: models-minio-secret
+          key: AWS_REGION
   resources:
     requests:
       cpu: 50m
       memory: 128Mi
     limits:
       memory: 512Mi
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: models-db-daily
+  namespace: models
+spec:
+  schedule: "0 0 3 * * *"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: models-db
+  method: barmanObjectStore
