@@ -25,13 +25,21 @@ builds leave the current public release in place.
 ## Before rollout
 
 1. Confirm the Markata Docker workflow published the builder image pinned in
-   `helm-values.yaml` (`sha-7ae38bc`) before allowing Argo to reconcile.
+   `helm-values.yaml` before allowing Argo to reconcile. Image Updater tracks
+   `ghcr.io/waylonwalker/markata-go-builder` tags matching `sha-<commit>` and
+   writes the newest published tag back to `build.builderImage` in
+   `k8s/markata-docs/helm-values.yaml`. Those tags are published only after the
+   Markata Docker workflow succeeds on `main`.
 2. Create the `markata-docs-builder-webhook` Kubernetes Secret in namespace
    `markata-docs`. It must contain a `webhook-secret` key with a random HMAC
    secret. Keep the value out of Git.
-3. Add a GitHub repository webhook for Push events at the URL above. Set the
+3. Create the `markata-docs-image-updater-git` Kubernetes Secret in namespace
+   `argocd`. It must contain `username` and `password` keys that can push to
+   `WaylonWalker/homelab-argo`. Keep the value out of Git. Image Updater uses
+   this secret to commit builder image tag updates.
+4. Add a GitHub repository webhook for Push events at the URL above. Set the
    same HMAC secret and use JSON payloads.
-4. Validate the Argo manifests and Helm output. Argo CD will reconcile the
+5. Validate the Argo manifests and Helm output. Argo CD will reconcile the
    `markata-docs` Application after this change merges.
 
 ## Verify rollout
