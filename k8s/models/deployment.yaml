@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: models
-          image: registry.wayl.one/models:dev
+          image: registry.wayl.one/models:7e28147-cve20261226
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

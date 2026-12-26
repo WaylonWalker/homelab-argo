@@ -12,4 +12,4 @@ resources:
 images:
   - name: registry.wayl.one/models
     newName: registry.wayl.one/models
-    newTag: "7e28147"
+    newTag: "7e28147-cve20261226"
