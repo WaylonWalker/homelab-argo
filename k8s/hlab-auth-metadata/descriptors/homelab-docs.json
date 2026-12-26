@@ -1,0 +1,35 @@
+{
+  "descriptor_version": 1,
+  "app": {
+    "title": "Homelab Docs",
+    "image": "/favicon.ico",
+    "description": "Read the homelab documentation."
+  },
+  "roles": [
+    {
+      "id": "homelab-docs-viewer",
+      "description": "Can read the homelab docs.",
+      "permissions": [
+        "homelab-docs:read"
+      ]
+    },
+    {
+      "id": "homelab-docs-admin",
+      "description": "Can administer the homelab docs.",
+      "permissions": [
+        "homelab-docs:read",
+        "homelab-docs:admin"
+      ]
+    }
+  ],
+  "permissions": [
+    {
+      "id": "homelab-docs:read",
+      "description": "Read the homelab docs."
+    },
+    {
+      "id": "homelab-docs:admin",
+      "description": "Administer the homelab docs."
+    }
+  ]
+}

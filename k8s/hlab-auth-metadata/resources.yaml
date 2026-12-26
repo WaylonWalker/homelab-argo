@@ -615,4 +615,208 @@ metadata:
   namespace: hlab-auth
   labels:
     app.kubernetes.io/part-of: hlab-auth-metadata
-data: {}
+data:
+  build-rhiannonwalker.json: |
+    {
+      "descriptor_version": 1,
+      "app": {
+        "title": "Rhiannon Walker Builder",
+        "image": "/favicon.ico",
+        "description": "Build and publish the site at build.rhiannonwalker.com."
+      },
+      "roles": [
+        {
+          "id": "builder-admin",
+          "description": "Can open the site builder.",
+          "permissions": [
+            "gobuilder:access"
+          ]
+        }
+      ],
+      "permissions": [
+        {
+          "id": "gobuilder:access",
+          "description": "Open the site builder."
+        }
+      ]
+    }
+  build-wyattbubbylee.json: |
+    {
+      "descriptor_version": 1,
+      "app": {
+        "title": "Wyatt Bubby Lee Builder",
+        "image": "/favicon.ico",
+        "description": "Build and publish the site at build.wyattbubbylee.com."
+      },
+      "roles": [
+        {
+          "id": "builder-admin",
+          "description": "Can open the site builder.",
+          "permissions": [
+            "gobuilder:access"
+          ]
+        }
+      ],
+      "permissions": [
+        {
+          "id": "gobuilder:access",
+          "description": "Open the site builder."
+        }
+      ]
+    }
+  build.json: |
+    {
+      "descriptor_version": 1,
+      "app": {
+        "title": "Waylon Walker Builder",
+        "image": "/favicon.ico",
+        "description": "Build and publish the site at build.waylonwalker.com."
+      },
+      "roles": [
+        {
+          "id": "builder-admin",
+          "description": "Can open the site builder.",
+          "permissions": [
+            "gobuilder:access"
+          ]
+        }
+      ],
+      "permissions": [
+        {
+          "id": "gobuilder:access",
+          "description": "Open the site builder."
+        }
+      ]
+    }
+  gobuilder.json: |
+    {
+      "descriptor_version": 1,
+      "app": {
+        "title": "GoBuilder",
+        "image": "/favicon.ico",
+        "description": "Build and publish the site at gobuilder.waylonwalker.com."
+      },
+      "roles": [
+        {
+          "id": "builder-admin",
+          "description": "Can open the site builder.",
+          "permissions": [
+            "gobuilder:access"
+          ]
+        }
+      ],
+      "permissions": [
+        {
+          "id": "gobuilder:access",
+          "description": "Open the site builder."
+        }
+      ]
+    }
+  homelab-docs-builder.json: |
+    {
+      "descriptor_version": 1,
+      "app": {
+        "title": "Homelab Docs Builder",
+        "image": "/favicon.ico",
+        "description": "Build and publish the homelab docs."
+      },
+      "roles": [
+        {
+          "id": "homelab-docs-builder-viewer",
+          "description": "Can open the homelab docs builder.",
+          "permissions": [
+            "homelab-docs-builder:read"
+          ]
+        },
+        {
+          "id": "homelab-docs-builder-admin",
+          "description": "Can administer the homelab docs builder.",
+          "permissions": [
+            "homelab-docs-builder:read",
+            "homelab-docs-builder:admin"
+          ]
+        }
+      ],
+      "permissions": [
+        {
+          "id": "homelab-docs-builder:read",
+          "description": "Open the homelab docs builder."
+        },
+        {
+          "id": "homelab-docs-builder:admin",
+          "description": "Administer the homelab docs builder."
+        }
+      ]
+    }
+  homelab-docs.json: |
+    {
+      "descriptor_version": 1,
+      "app": {
+        "title": "Homelab Docs",
+        "image": "/favicon.ico",
+        "description": "Read the homelab documentation."
+      },
+      "roles": [
+        {
+          "id": "homelab-docs-viewer",
+          "description": "Can read the homelab docs.",
+          "permissions": [
+            "homelab-docs:read"
+          ]
+        },
+        {
+          "id": "homelab-docs-admin",
+          "description": "Can administer the homelab docs.",
+          "permissions": [
+            "homelab-docs:read",
+            "homelab-docs:admin"
+          ]
+        }
+      ],
+      "permissions": [
+        {
+          "id": "homelab-docs:read",
+          "description": "Read the homelab docs."
+        },
+        {
+          "id": "homelab-docs:admin",
+          "description": "Administer the homelab docs."
+        }
+      ]
+    }
+  markata-editor.json: |
+    {
+      "descriptor_version": 1,
+      "app": {
+        "title": "Markata Editor",
+        "image": "/favicon.ico",
+        "description": "Edit waylonwalker.com in the hosted Markata editor."
+      },
+      "roles": [
+        {
+          "id": "markata-editor-viewer",
+          "description": "Can open the hosted editor.",
+          "permissions": [
+            "markata-editor:read"
+          ]
+        },
+        {
+          "id": "markata-editor-admin",
+          "description": "Can edit and publish from the hosted editor.",
+          "permissions": [
+            "markata-editor:read",
+            "markata-editor:admin"
+          ]
+        }
+      ],
+      "permissions": [
+        {
+          "id": "markata-editor:read",
+          "description": "Open the hosted editor."
+        },
+        {
+          "id": "markata-editor:admin",
+          "description": "Edit and publish from the hosted editor."
+        }
+      ]
+    }

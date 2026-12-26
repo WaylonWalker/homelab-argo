@@ -1,0 +1,35 @@
+{
+  "descriptor_version": 1,
+  "app": {
+    "title": "Homelab Docs Builder",
+    "image": "/favicon.ico",
+    "description": "Build and publish the homelab docs."
+  },
+  "roles": [
+    {
+      "id": "homelab-docs-builder-viewer",
+      "description": "Can open the homelab docs builder.",
+      "permissions": [
+        "homelab-docs-builder:read"
+      ]
+    },
+    {
+      "id": "homelab-docs-builder-admin",
+      "description": "Can administer the homelab docs builder.",
+      "permissions": [
+        "homelab-docs-builder:read",
+        "homelab-docs-builder:admin"
+      ]
+    }
+  ],
+  "permissions": [
+    {
+      "id": "homelab-docs-builder:read",
+      "description": "Open the homelab docs builder."
+    },
+    {
+      "id": "homelab-docs-builder:admin",
+      "description": "Administer the homelab docs builder."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "descriptor_version": 1,
+  "app": {
+    "title": "GoBuilder",
+    "image": "/favicon.ico",
+    "description": "Build and publish the site at gobuilder.waylonwalker.com."
+  },
+  "roles": [
+    {
+      "id": "builder-admin",
+      "description": "Can open the site builder.",
+      "permissions": [
+        "gobuilder:access"
+      ]
+    }
+  ],
+  "permissions": [
+    {
+      "id": "gobuilder:access",
+      "description": "Open the site builder."
+    }
+  ]
+}

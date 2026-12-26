@@ -1,6 +1,6 @@
 image:
   repository: registry.wayl.one/brainrot
-  tag: "f24df8f-wellknown20261226"
+  tag: "f24df8f-policymatch20261226"
   pullPolicy: IfNotPresent
 imagePullSecrets:
   - name: registry-pull

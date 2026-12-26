@@ -18,7 +18,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: cleanup
-              image: registry.wayl.one/notify-bridge/app:0.1.108
+              image: registry.wayl.one/notify-bridge/app:0.1.109
               command: ["sh", "-lc", "python -c 'from app.cleanup import cleanup_media; cleanup_media(\"/data/media\", 24)'"]
               volumeMounts:
                 - name: media

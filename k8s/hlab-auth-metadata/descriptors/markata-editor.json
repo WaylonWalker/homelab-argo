@@ -1,0 +1,35 @@
+{
+  "descriptor_version": 1,
+  "app": {
+    "title": "Markata Editor",
+    "image": "/favicon.ico",
+    "description": "Edit waylonwalker.com in the hosted Markata editor."
+  },
+  "roles": [
+    {
+      "id": "markata-editor-viewer",
+      "description": "Can open the hosted editor.",
+      "permissions": [
+        "markata-editor:read"
+      ]
+    },
+    {
+      "id": "markata-editor-admin",
+      "description": "Can edit and publish from the hosted editor.",
+      "permissions": [
+        "markata-editor:read",
+        "markata-editor:admin"
+      ]
+    }
+  ],
+  "permissions": [
+    {
+      "id": "markata-editor:read",
+      "description": "Open the hosted editor."
+    },
+    {
+      "id": "markata-editor:admin",
+      "description": "Edit and publish from the hosted editor."
+    }
+  ]
+}
