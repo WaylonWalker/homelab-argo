@@ -21,7 +21,7 @@ spec:
         - name: registry-pull
       initContainers:
         - name: cache-search-models
-          image: registry.wayl.one/stillframe@sha256:4d1246ff8e313e7862e83b44bca376580b85d280bc7047e8f0ede0ae52cae70c
+          image: registry.wayl.one/stillframe@sha256:1ca701ea545a8eca724986bd0c504ef2a19e022755f039a9124b2e83d8e87287
           imagePullPolicy: IfNotPresent
           command:
             - /app/.venv/bin/python
@@ -62,7 +62,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: stillframe
-          image: registry.wayl.one/stillframe@sha256:4d1246ff8e313e7862e83b44bca376580b85d280bc7047e8f0ede0ae52cae70c
+          image: registry.wayl.one/stillframe@sha256:1ca701ea545a8eca724986bd0c504ef2a19e022755f039a9124b2e83d8e87287
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
