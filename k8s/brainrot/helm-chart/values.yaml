@@ -1,6 +1,6 @@
 image:
   repository: registry.wayl.one/brainrot
-  tag: "857e47c-20261022205946"
+  tag: "f24df8f-20261226082044"
   pullPolicy: IfNotPresent
 imagePullSecrets:
   - name: registry-pull
