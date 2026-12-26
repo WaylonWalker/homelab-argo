@@ -59,7 +59,7 @@ spec:
           #       claimName: markata-cache-pvc
           containers:
             - name: reader-container
-              image: registry.wayl.one/reader-waylonwalker-com:0.6.31
+              image: registry.wayl.one/reader-waylonwalker-com:0.6.32
               imagePullPolicy: Always
               env:
                 - name: CLOUDFLARE_API_TOKEN
