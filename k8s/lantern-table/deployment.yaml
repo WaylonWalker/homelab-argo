@@ -37,7 +37,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: app
-          image: registry.wayl.one/lantern-table:2faa8bc
+          image: registry.wayl.one/lantern-table:18325e5
           imagePullPolicy: Always
           env:
             - name: LANTERN_MODE
