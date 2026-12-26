@@ -67,9 +67,11 @@ spec:
                     secretKeyRef:
                       name: reader-secret
                       key: cloudflare-secret
-                      # volumeMounts:
-                      #   - name: markata-cache
-                      #     mountPath: /app/.markata.cache
+                - name: CLOUDFLARE_ACCOUNT_ID
+                  value: "28a708b86769281b27f9aafa6cb44844"
+              # volumeMounts:
+              #   - name: markata-cache
+              #     mountPath: /app/.markata.cache
           imagePullSecrets:
             - name: registry-pull
           restartPolicy: OnFailure
