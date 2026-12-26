@@ -4,10 +4,41 @@
       "name": "All films",
       "directory": ".",
       "mode": "shuffle"
+    },
+    "skate": {
+      "name": "Skateboarding",
+      "categories": [
+        "Skateboarding"
+      ],
+      "mode": "shuffle"
+    },
+    "bmx": {
+      "name": "BMX",
+      "categories": [
+        "BMX"
+      ],
+      "mode": "shuffle"
+    },
+    "moto": {
+      "name": "Moto & Supercross",
+      "categories": [
+        "Motocross",
+        "Supercross",
+        "Freestyle motocross",
+        "Freeride Motocross",
+        "ATV"
+      ],
+      "mode": "shuffle"
+    },
+    "open-footage": {
+      "name": "Open Footage",
+      "directory": "Open Footage",
+      "mode": "shuffle"
     }
   },
   "overlays": {
     "theme": "underground",
     "density": "dynamic"
-  }
+  },
+  "catalog": "/app/catalog.json"
 }

@@ -15,7 +15,7 @@ spec:
       services:
         - name: background-tv
           port: http
-    - match: "Host(`tv.wayl.one`) && (Path(`/pair`) || Path(`/kiosk`) || Path(`/display/pair.js`) || Path(`/display/watch.js`) || Path(`/display/watch.css`) || Path(`/display/themes.css`) || Path(`/display/api/pair/finish`) || Path(`/display/api/preview/channels`) || Path(`/display/api/preview/queue`) || Path(`/display/api/preview/scene`) || Path(`/display/api/kiosk`) || Path(`/display/api/kiosk/heartbeat`) || PathPrefix(`/display/media/`))"
+    - match: "Host(`tv.wayl.one`) && (Path(`/pair`) || Path(`/kiosk`) || Path(`/display/pair.js`) || Path(`/display/watch.js`) || Path(`/display/watch.css`) || Path(`/display/themes.css`) || Path(`/display/theme-print.css`) || Path(`/display/toner.png`) || Path(`/display/screenprint.png`) || Path(`/display/motif.svg`) || Path(`/display/api/pair/finish`) || Path(`/display/api/preview/channels`) || Path(`/display/api/preview/queue`) || Path(`/display/api/preview/scene`) || Path(`/display/api/kiosk`) || Path(`/display/api/kiosk/heartbeat`) || PathPrefix(`/display/media/`))"
       kind: Rule
       priority: 100
       middlewares:
