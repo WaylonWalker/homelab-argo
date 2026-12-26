@@ -21,7 +21,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: registry.wayl.one/hlab-auth:v0.14.1
+          image: registry.wayl.one/hlab-auth:v0.14.2
           imagePullPolicy: Always
           envFrom:
             - configMapRef:
@@ -31,6 +31,8 @@ spec:
           ports:
             - containerPort: 8000
               name: http
+            - containerPort: 9080
+              name: metadata
           resources:
             requests:
               cpu: 100m
@@ -66,9 +68,15 @@ spec:
             - name: oidc-signing
               mountPath: /run/secrets/oidc
               readOnly: true
+            - name: descriptors
+              mountPath: /etc/hlab-auth/descriptors
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: descriptors
+          configMap:
+            name: hlab-auth-descriptors
         - name: oidc-signing
           secret:
             secretName: hlab-auth-oidc-signing
