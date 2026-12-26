@@ -1,6 +1,6 @@
 image:
   repository: registry.wayl.one/kokoro-service
-  tag: "f107fc9-20261011160604"
+  tag: "f107fc9-20261226082120"
   pullPolicy: IfNotPresent
 imagePullSecrets:
   - name: registry-pull
