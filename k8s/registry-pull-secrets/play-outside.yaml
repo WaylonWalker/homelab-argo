@@ -1,0 +1,17 @@
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: registry-pull
+  namespace: play-outside
+  annotations:
+    argocd.argoproj.io/sync-wave: '-1'
+spec:
+  encryptedData:
+    .dockerconfigjson: AgBl7nhCq7TDYEDpbF+OepA/PhSpbcKprslRV9ERK9kkoDOO6uPpdPRdMCKDghYOKhN2T5IUKU03id79NJbn9qv0wzR+3G4zHGc3H5y2PAm4cvS1HizTJy08m2QEdPu8ObHIbz26UOr8FMYToyncpzgp5I/8mjBIp0NA2aMVLiV96U8VQU+QKpXBMWoIcauHNevkC0MiRLgWbG+uxvzVPKaVBFOdMzzdwCHz6UOtQM6pzltNDQBGBwm7370rXdrxMhqgI4Tt1gVgco3CkGBXMQ/AOt/nRVTDCGJgoXJ+UhD2ruES2xvBAEqW+mVH3lVvLeT5jBnpfMaoIAF6hYPZ7LfTnErwj4OILBkPmA3LH+dBz9+csVVykb/4l9bqxh16/v2ScTU/v5XnAhz2EsH1TuyDJBTbcJ5dlDQgYN8Z1IlhitKKrTHxwBpsHx/LimsiAgRpGuFcQPaZuIt6s8xRW0EgcoT8kRQBv+qjjUl+Mpq3oBybvEap6RNSpTEpzxfKjXe4l7VXUkxIfEmiX4cYB7D4ppAn3qIy+tl06j3XP3LiVdE1yBKm5NglZicqvRVQyjWnnjlC6ba9hPO4omh4IM2J+tSOHFYJPcQLPBjWlJc8TRP4AupFUO8IMsVL0BNTdR0uMm4hXci0XxFbGNqK4NlyPmPCllwolum9fM2kofWAIIzpOkgvgbIQbUv91zKHdsPCrgM/1SjkgCjA0oW3TPs8cn9r4c+H7z0Iw7qr6LXZimbntxXavF7PEQ8Ni2s7pwNuih5VUG/yar3V1VLrTXflfIu6vyvafROkAElNSJUMSgFB9R2rx/8YbXAGKxNEc6wVeNdNnpOTP3vRRm+TA9rGVo/i2hy7rYKaC/gqZBHXqjBNEU1bIEtMcgSYneuXfdbyLX+7mq3K5kvDgYwT7dsu8TkjAh+2cDkfDnE3DnnArE74Kvr68jGeHXGZ+UL/obWF7w0elo51nk3KNdDHhKTJ67gDSIQYD8A8d/c9LukRpMiRWM348sGzGu2xIDxWnY6+3A7aZklYTuBPeVLihhon1yB48O2adE1eYOfwEzliVpdXFkTIlh50RNUCZWMWeNskIrhL
+  template:
+    metadata:
+      name: registry-pull
+      namespace: play-outside
+      annotations:
+        sealedsecrets.bitnami.com/managed: 'true'
+    type: kubernetes.io/dockerconfigjson

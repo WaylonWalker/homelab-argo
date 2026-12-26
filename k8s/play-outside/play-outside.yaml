@@ -70,14 +70,14 @@ spec:
                 secretKeyRef:
                   key: PLAY_OUTSIDE_OPEN_WEATHER_API_KEY
                   name: play-outside-secret
-          image: docker.io/waylonwalker/play-outside:0.0.29
+          image: registry.wayl.one/play-outside:0.0.30
           name: play-outside-wayl-one
           ports:
             - containerPort: 8200
               protocol: TCP
           resources: {}
-      # imagePullSecrets:
-      #   - name: regcred
+      imagePullSecrets:
+        - name: registry-pull
       restartPolicy: Always
 status: {}
 ---
