@@ -87,7 +87,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: galleries
-          image: "registry.wayl.one/galleries@sha256:4ec3afd87ae2c8baf26397f5b86ac012e24a93307633ab27500abbbe417da700"
+          image: "registry.wayl.one/galleries@sha256:845307e0e57904596cff928c3c641167f47f8896813336421cf6a4c0e021dc4c"
           imagePullPolicy: IfNotPresent
           args: [serve]
           ports:

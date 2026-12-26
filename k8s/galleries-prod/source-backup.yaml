@@ -60,7 +60,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: backup
-              image: registry.wayl.one/galleries@sha256:9166375149540196e6092b82208eb5573dce8d31640a63bed0ead7cc951c3cd5
+              image: registry.wayl.one/galleries@sha256:845307e0e57904596cff928c3c641167f47f8896813336421cf6a4c0e021dc4c
               command: [python3, /script/backup.py]
               resources:
                 requests:
