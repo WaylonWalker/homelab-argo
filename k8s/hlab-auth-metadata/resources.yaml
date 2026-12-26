@@ -611,65 +611,8 @@ spec:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: reader-hlab-auth-descriptor
-  namespace: reader
-  labels:
-    app.kubernetes.io/part-of: hlab-auth-metadata
-data:
-  hlab-auth.json: |
-    {
-      "descriptor_version": 1,
-      "app": {
-        "title": "Reader",
-        "image": "/favicon.ico",
-        "description": "Rebuild the reader site from the saved articles."
-      },
-      "roles": [
-        {
-          "id": "reader.builder",
-          "description": "Can rebuild and publish the reader site.",
-          "permissions": [
-            "reader.publish"
-          ]
-        }
-      ],
-      "permissions": [
-        {
-          "id": "reader.publish",
-          "description": "Rebuild and publish the reader site."
-        }
-      ]
-    }
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
   name: hlab-auth-descriptors
   namespace: hlab-auth
   labels:
     app.kubernetes.io/part-of: hlab-auth-metadata
-data:
-  reader.json: |
-    {
-      "descriptor_version": 1,
-      "app": {
-        "title": "Reader",
-        "image": "/favicon.ico",
-        "description": "Rebuild the reader site from the saved articles."
-      },
-      "roles": [
-        {
-          "id": "reader.builder",
-          "description": "Can rebuild and publish the reader site.",
-          "permissions": [
-            "reader.publish"
-          ]
-        }
-      ],
-      "permissions": [
-        {
-          "id": "reader.publish",
-          "description": "Rebuild and publish the reader site."
-        }
-      ]
-    }
+data: {}

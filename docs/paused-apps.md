@@ -1,11 +1,12 @@
 # Paused applications
 
-This page records workloads that currently have zero replicas. A zero replica count is a pause only when the active GitOps source also declares zero. A live `kubectl scale` alone can be reversed by the next sync.
+This page records workloads that currently have zero replicas or a suspended CronJob. A pause is durable only when the active GitOps source also declares it. A live `kubectl scale` or `kubectl patch` alone can be reversed by the next sync.
 
 ## Paused workloads
 
 | Workload | Current source or owner | Data and resume notes |
 | --- | --- | --- |
+| `reader/reader-cronjob` | Argo CD `reader` application | Suspended. `waylonwalker.com/reader` replaced this hourly Pages publish. The namespace, secret, and cache volume remain. Set `suspend: false` to resume. |
 | 11 static development sites: `3d-dev`, `app-dev`, `apps-dev`, `caps-dev`, `convert-dev`, `emboss-dev`, `md-dev`, `solidstack-dev`, `stl-text-dev`, `strip-dev`, `voice-reverse-dev` | Argo CD, opt-in site Kustomizations | Declared at zero; site files, PVs, PVCs, and Ingresses remain. Restore the site's replica count when needed. |
 | `aylawalker/admin`, `aylawalker/code-server` | Argo CD `aylawalker` application | Both are at zero. Restore their declared replica count to resume. |
 | `dozzle/dozzle` | Argo CD `dozzle` application | At zero. Restore its declared replica count to resume. |
