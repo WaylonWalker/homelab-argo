@@ -103,12 +103,12 @@ spec:
         io.kompose.service: shot-wayl-one
     spec:
       containers:
-        - image: registry.wayl.one/shot-scraper-api:0.0.52
+        - image: registry.wayl.one/shot-scraper-api:0.0.53
           command:
             - "/bin/bash"
             - "-c"
           args:
-            - "opentelemetry-instrument uvicorn shot_scraper_api.api.app:app --host 0.0.0.0 --port 5000 --workers 1"
+            - "python /app/hlab_wellknown.py -- opentelemetry-instrument uvicorn shot_scraper_api.api.app:app --host 0.0.0.0 --port 5000 --workers 1"
           name: shot-wayl-one
           ports:
             - containerPort: 5000
@@ -194,7 +194,7 @@ spec:
         app: shot-wayl-one-worker
     spec:
       containers:
-        - image: registry.wayl.one/shot-scraper-api:0.0.52
+        - image: registry.wayl.one/shot-scraper-api:0.0.53
           command:
             - "/bin/bash"
             - "-c"

@@ -59,9 +59,9 @@ spec:
         - name: registry-pull
       containers:
         - name: app
-          image: registry.wayl.one/kraft-admin/app:0.3.11
+          image: registry.wayl.one/kraft-admin/app:0.3.12
           imagePullPolicy: Always
-          command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+          command: ["python", "/app/hlab_wellknown.py", "--", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
           ports:
             - containerPort: 8000
               protocol: TCP

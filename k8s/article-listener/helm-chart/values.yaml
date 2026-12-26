@@ -1,6 +1,6 @@
 image:
   repository: registry.wayl.one/article-listener
-  tag: "812025f-20261226082104"
+  tag: "812025f-wellknown20261226"
   pullPolicy: IfNotPresent
 imagePullSecrets:
   - name: registry-pull

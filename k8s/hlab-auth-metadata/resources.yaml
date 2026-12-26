@@ -1,0 +1,675 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dropper-hlab-auth
+  namespace: dropper
+  labels:
+    app.kubernetes.io/name: dropper-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    service: dropper-wayl-one
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shots-hlab-auth
+  namespace: shot
+  labels:
+    app.kubernetes.io/name: shots-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app: shot-wayl-one
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: shots-hlab-auth-metadata
+  namespace: shot
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  podSelector:
+    matchLabels:
+      app: shot-wayl-one
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hlab-auth
+      ports:
+        - protocol: TCP
+          port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: thoughts-hlab-auth
+  namespace: thoughts
+  labels:
+    app.kubernetes.io/name: thoughts-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app: thoughts
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stillframe-hlab-auth
+  namespace: stillframe
+  labels:
+    app.kubernetes.io/name: stillframe-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: stillframe
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: stillframe-hlab-auth-metadata
+  namespace: stillframe
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: stillframe
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hlab-auth
+      ports:
+        - protocol: TCP
+          port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: brainrot-hlab-auth
+  namespace: brainrot
+  labels:
+    app.kubernetes.io/name: brainrot-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app: brainrot
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: brainrot-hlab-auth-metadata
+  namespace: brainrot
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  podSelector:
+    matchLabels:
+      app: brainrot
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hlab-auth
+      ports:
+        - protocol: TCP
+          port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: listen-hlab-auth
+  namespace: article-listener
+  labels:
+    app.kubernetes.io/name: listen-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app: article-listener
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: listen-hlab-auth-metadata
+  namespace: article-listener
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  podSelector:
+    matchLabels:
+      app: article-listener
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hlab-auth
+      ports:
+        - protocol: TCP
+          port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kokoro-hlab-auth
+  namespace: kokoro
+  labels:
+    app.kubernetes.io/name: kokoro-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app: kokoro
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kokoro-hlab-auth-metadata
+  namespace: kokoro
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  podSelector:
+    matchLabels:
+      app: kokoro
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hlab-auth
+      ports:
+        - protocol: TCP
+          port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notify-hlab-auth
+  namespace: notify-bridge
+  labels:
+    app.kubernetes.io/name: notify-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app: notify-bridge-app
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hlab-auth-hlab-auth
+  namespace: hlab-auth
+  labels:
+    app.kubernetes.io/name: hlab-auth-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app: hlab-auth
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: opengraph-hlab-auth
+  namespace: opengraph
+  labels:
+    app.kubernetes.io/name: opengraph-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    service: opengraph
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: opengraph-hlab-auth-metadata
+  namespace: opengraph
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  podSelector:
+    matchLabels:
+      service: opengraph
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hlab-auth
+      ports:
+        - protocol: TCP
+          port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kraft-admin-hlab-auth
+  namespace: minecraft-admin
+  labels:
+    app.kubernetes.io/name: kraft-admin-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app: minecraft-admin
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: models-hlab-auth
+  namespace: models
+  labels:
+    app.kubernetes.io/name: models-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: models
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: models-hlab-auth-metadata
+  namespace: models
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: models
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hlab-auth
+      ports:
+        - protocol: TCP
+          port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: family-dashboard-hlab-auth
+  namespace: family-dashboard
+  labels:
+    app.kubernetes.io/name: family-dashboard-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: family-dashboard
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: family-dashboard-hlab-auth-metadata
+  namespace: family-dashboard
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: family-dashboard
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hlab-auth
+      ports:
+        - protocol: TCP
+          port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: galleries-hlab-auth
+  namespace: galleries
+  labels:
+    app.kubernetes.io/name: galleries-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: galleries-prod
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: galleries-hlab-auth-metadata
+  namespace: galleries
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: galleries-prod
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hlab-auth
+      ports:
+        - protocol: TCP
+          port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lantern-table-hlab-auth
+  namespace: lantern-table
+  labels:
+    app.kubernetes.io/name: lantern-table-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app: lantern-table
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lantern-table-hlab-auth-metadata
+  namespace: lantern-table
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  podSelector:
+    matchLabels:
+      app: lantern-table
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hlab-auth
+      ports:
+        - protocol: TCP
+          port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: avatars-hlab-auth
+  namespace: avatars
+  labels:
+    app.kubernetes.io/name: avatars-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    service: avatars
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: avatars-hlab-auth-metadata
+  namespace: avatars
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  podSelector:
+    matchLabels:
+      service: avatars
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hlab-auth
+      ports:
+        - protocol: TCP
+          port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: linker-hlab-auth
+  namespace: linker
+  labels:
+    app.kubernetes.io/name: linker-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    service: linker
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: linker-hlab-auth-metadata
+  namespace: linker
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  podSelector:
+    matchLabels:
+      service: linker
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hlab-auth
+      ports:
+        - protocol: TCP
+          port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: background-tv-hlab-auth
+  namespace: background-tv
+  labels:
+    app.kubernetes.io/name: background-tv-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: background-tv
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: background-tv-hlab-auth-metadata
+  namespace: background-tv
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: background-tv
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hlab-auth
+      ports:
+        - protocol: TCP
+          port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: play-outside-hlab-auth
+  namespace: play-outside
+  labels:
+    app.kubernetes.io/name: play-outside-hlab-auth
+    app.kubernetes.io/part-of: hlab-auth-metadata
+spec:
+  type: ClusterIP
+  selector:
+    service: play-outside-wayl-one
+  ports:
+    - name: metadata
+      port: 9080
+      targetPort: 9080
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reader-hlab-auth-descriptor
+  namespace: reader
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+data:
+  hlab-auth.json: |
+    {
+      "descriptor_version": 1,
+      "app": {
+        "title": "Reader",
+        "image": "/favicon.ico",
+        "description": "Rebuild the reader site from the saved articles."
+      },
+      "roles": [
+        {
+          "id": "reader.builder",
+          "description": "Can rebuild and publish the reader site.",
+          "permissions": [
+            "reader.publish"
+          ]
+        }
+      ],
+      "permissions": [
+        {
+          "id": "reader.publish",
+          "description": "Rebuild and publish the reader site."
+        }
+      ]
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hlab-auth-descriptors
+  namespace: hlab-auth
+  labels:
+    app.kubernetes.io/part-of: hlab-auth-metadata
+data:
+  reader.json: |
+    {
+      "descriptor_version": 1,
+      "app": {
+        "title": "Reader",
+        "image": "/favicon.ico",
+        "description": "Rebuild the reader site from the saved articles."
+      },
+      "roles": [
+        {
+          "id": "reader.builder",
+          "description": "Can rebuild and publish the reader site.",
+          "permissions": [
+            "reader.publish"
+          ]
+        }
+      ],
+      "permissions": [
+        {
+          "id": "reader.publish",
+          "description": "Rebuild and publish the reader site."
+        }
+      ]
+    }

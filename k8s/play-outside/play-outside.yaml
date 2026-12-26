@@ -70,7 +70,7 @@ spec:
                 secretKeyRef:
                   key: PLAY_OUTSIDE_OPEN_WEATHER_API_KEY
                   name: play-outside-secret
-          image: registry.wayl.one/play-outside:0.0.30
+          image: registry.wayl.one/play-outside:0.0.31
           name: play-outside-wayl-one
           ports:
             - containerPort: 8200

@@ -20,7 +20,7 @@ spec:
         name: opengraph
         image:
           name: opengraph
-          tag: "0.3.18"
+          tag: "0.3.19"
         additionalDomains:
           - waylonwalker.com
   destination:

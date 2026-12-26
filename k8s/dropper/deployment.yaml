@@ -78,7 +78,7 @@ spec:
         # - image: registry.wayl.one/dropper:0.0.14dev23
         # - image: registry.wayl.one/dropper:0.0.14dev28
         # - image: registry.wayl.one/dropper:0.0.14dev32
-        - image: registry.wayl.one/dropper:0.0.100
+        - image: registry.wayl.one/dropper:0.0.101
           name: dropper-wayl-one
           command:
             - "/bin/sh"
@@ -86,7 +86,7 @@ spec:
           args:
             - >-
               alembic upgrade head &&
-              python -m dropper.otel_entrypoint uvicorn dropper.api.main:app --host 0.0.0.0 --port 8000 --workers 1
+              python /app/hlab_wellknown.py -- python -m dropper.otel_entrypoint uvicorn dropper.api.main:app --host 0.0.0.0 --port 8000 --workers 1
           ports:
             - containerPort: 8000
               protocol: TCP
@@ -280,7 +280,7 @@ spec:
         spec:
           containers:
             - name: dropper-backup
-              image: registry.wayl.one/dropper:0.0.100
+              image: registry.wayl.one/dropper:0.0.101
               command:
                 - "/bin/bash"
                 - "-c"
