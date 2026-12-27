@@ -17,3 +17,16 @@ spec:
       - X-Hlab-Scopes
     addAuthCookiesToResponse:
       - __Host-hlab-app-session
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: hlab-auth-agent
+  namespace: hlab-auth
+spec:
+  forwardAuth:
+    address: http://hlab-auth.hlab-auth.svc.cluster.local:8000/api/v1/forward-auth/agent
+    trustForwardHeader: false
+    authResponseHeadersRegex: '(?i)^(X-Hlab-.*|Authorization)$'
+    addAuthCookiesToResponse:
+      - __Host-hlab-app-session

@@ -8,6 +8,7 @@ resources:
   - hlab-auth-sealed-secret.yaml
   - cnpg-cluster.yaml
   - redis.yaml
+  - migration-agent-grants.yaml
   - app.yaml
   - ingress.yaml
   - traefik-middleware.yaml
