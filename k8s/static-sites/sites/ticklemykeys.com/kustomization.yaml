@@ -8,6 +8,7 @@ resources:
   - ../../base
   - ../../components/hostpath-webroot
   - site-config.yaml
+  - blog-redirect.yaml
 
 replacements:
   - source:
@@ -33,6 +34,12 @@ replacements:
           create: true
       - select:
           kind: Ingress
+        fieldPaths:
+          - metadata.namespace
+        options:
+          create: true
+      - select:
+          kind: Middleware
         fieldPaths:
           - metadata.namespace
         options:
@@ -65,6 +72,7 @@ replacements:
     targets:
       - select:
           kind: Ingress
+          name: web
         fieldPaths:
           - spec.rules.0.host
 
