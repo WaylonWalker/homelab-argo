@@ -115,3 +115,17 @@ patches:
             value: text/html
           - name: X-Forwarded-Proto
             value: https
+
+  # Explicit DNS hold: ExternalDNS must ignore both production hostnames
+  # while we validate the new origin behind the existing Pages edge.
+  - target:
+      kind: Ingress
+      name: web
+    patch: |-
+      apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        name: web
+        annotations:
+          external-dns.kubernetes.io/controller: tmk-manual-cutover
+          external-dns.alpha.kubernetes.io/controller: tmk-manual-cutover

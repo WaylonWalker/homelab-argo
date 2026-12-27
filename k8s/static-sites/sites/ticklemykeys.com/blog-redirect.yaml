@@ -26,6 +26,8 @@ kind: Ingress
 metadata:
   name: blog-canonical
   annotations:
+    external-dns.kubernetes.io/controller: tmk-manual-cutover
+    external-dns.alpha.kubernetes.io/controller: tmk-manual-cutover
     traefik.ingress.kubernetes.io/router.middlewares: ticklemykeys-com-blog-canonical-bare@kubernetescrd,ticklemykeys-com-blog-canonical-path@kubernetescrd
 spec:
   ingressClassName: traefik

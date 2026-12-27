@@ -69,3 +69,12 @@ scheme; the explicit smoke-test user agent avoids curl's .ansi negotiation.
 Check the actual HTTPS response (without overriding scheme or Host) through
 the intended edge before cutover. The shared nginx immutable CSS/font/SVG
 cache also means asset URLs must change when their content changes.
+
+## Explicit DNS hold
+
+Both Ingresses opt out of ExternalDNS with the documented controller annotation
+(current and legacy prefixes) so even a missing record cannot be created during
+origin validation. Existing create-only policy additionally prevents updating
+existing records. Keep the opt-out through the separate owner-approved manual
+DNS cutover; only change it later if intentional ExternalDNS ownership is wanted.
+See https://kubernetes-sigs.github.io/external-dns/latest/docs/annotations/annotations/#external-dnskubernetesiocontroller.
