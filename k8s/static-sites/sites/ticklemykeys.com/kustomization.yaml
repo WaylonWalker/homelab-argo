@@ -100,3 +100,18 @@ replacements:
           kind: PersistentVolume
         fieldPaths:
           - spec.hostPath.path
+
+# This HTML-only site has no root .txt representation. The shared probe
+# negotiates text/plain (406 here); request HTML over the origin protocol.
+patches:
+  - target:
+      kind: Deployment
+      name: web
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/readinessProbe/httpGet/httpHeaders
+        value:
+          - name: Accept
+            value: text/html
+          - name: X-Forwarded-Proto
+            value: https

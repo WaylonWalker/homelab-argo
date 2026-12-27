@@ -49,9 +49,9 @@ origin IP is known, test redirects using the origin without following
 redirects or changing public DNS:
 
 ```sh
-curl -sSI -H 'Host: ticklemykeys.com' "http://ORIGIN_IP/blog/"
-curl -sSI -H 'Host: blog.ticklemykeys.com' "http://ORIGIN_IP/"
-curl -sSI -H 'Host: blog.ticklemykeys.com' "http://ORIGIN_IP/blog/research/screwed-halves/?x=1"
+curl -sSI -A 'TMK-origin-check' -H 'Accept: text/html' -H 'X-Forwarded-Proto: https' -H 'Host: ticklemykeys.com' "http://ORIGIN_IP/blog/"
+curl -sSI -A 'TMK-origin-check' -H 'Accept: text/html' -H 'X-Forwarded-Proto: https' -H 'Host: blog.ticklemykeys.com' "http://ORIGIN_IP/"
+curl -sSI -A 'TMK-origin-check' -H 'Accept: text/html' -H 'X-Forwarded-Proto: https' -H 'Host: blog.ticklemykeys.com' "http://ORIGIN_IP/blog/research/screwed-halves/?x=1"
 ```
 
 Confirm the apex responds with actual staged content, alias responds
@@ -61,3 +61,11 @@ Keep existing Pages DNS and unrelated app/mail records in place until
 the staged origin is verified. A local static regex matrix check does
 not prove cluster routing or TLS; this PR remains draft until actual
 NAS staging and manifest validation complete.
+
+The shared nginx configuration intentionally negotiates .txt/.ansi for terminal
+clients and redirects ordinary HTML when the trusted forwarded scheme is not
+HTTPS. The site-only readiness patch requests HTML with a forwarded HTTPS
+scheme; the explicit smoke-test user agent avoids curl's .ansi negotiation.
+Check the actual HTTPS response (without overriding scheme or Host) through
+the intended edge before cutover. The shared nginx immutable CSS/font/SVG
+cache also means asset URLs must change when their content changes.
