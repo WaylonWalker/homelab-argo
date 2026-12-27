@@ -15,3 +15,49 @@ Actual NAS/cluster/DNS changes have not been made by this PR.
 
 The existing shared base makes the same ingress and forwarding assumptions
 as the other static sites; verify the apex host and tunnel routing explicitly.
+
+## Blog hostname
+
+The source of truth is `https://ticklemykeys.com/blog/`. The alias
+`blog.ticklemykeys.com` has its own Ingress and two site-scoped Traefik
+RedirectRegex middlewares. The shared nginx configuration and apex
+Ingress are unchanged. The existing tunnel forwards unmatched HTTP
+hosts to Traefik; nevertheless confirm the actual tunnel and Cloudflare
+edge before changing public records.
+
+These are deliberately temporary (302 for GET/HEAD) redirects until the
+real origin has passed the following matrix. Switch to permanent only
+after testing, to avoid caching an unverified redirect.
+
+```text
+alias request                         canonical Location
+/                                     https://ticklemykeys.com/blog/
+/?q=fit                               https://ticklemykeys.com/blog/?q=fit
+/blog                                 https://ticklemykeys.com/blog/
+/blog?x=1                             https://ticklemykeys.com/blog/?x=1
+/blog/                                https://ticklemykeys.com/blog/
+/research/screwed-halves/?x=1          https://ticklemykeys.com/blog/research/screwed-halves/?x=1
+/blog/research/screwed-halves/?x=1     https://ticklemykeys.com/blog/research/screwed-halves/?x=1
+```
+
+After staging the NAS release, render the overlay and check that the
+apex Ingress still names `ticklemykeys.com`, the alias Ingress names
+`blog.ticklemykeys.com`, both point to the namespaced `web` Service,
+and the two Middleware objects share the site namespace. Run
+`just static-sites-validate`. Once the application is staged and the
+origin IP is known, test redirects using the origin without following
+redirects or changing public DNS:
+
+```sh
+curl -sSI -H 'Host: ticklemykeys.com' "http://ORIGIN_IP/blog/"
+curl -sSI -H 'Host: blog.ticklemykeys.com' "http://ORIGIN_IP/"
+curl -sSI -H 'Host: blog.ticklemykeys.com' "http://ORIGIN_IP/blog/research/screwed-halves/?x=1"
+```
+
+Confirm the apex responds with actual staged content, alias responds
+with the exact HTTPS Location, and no redirect is applied to the apex.
+Repeat through the actual trusted tunnel/edge before the final cutover.
+Keep existing Pages DNS and unrelated app/mail records in place until
+the staged origin is verified. A local static regex matrix check does
+not prove cluster routing or TLS; this PR remains draft until actual
+NAS staging and manifest validation complete.
