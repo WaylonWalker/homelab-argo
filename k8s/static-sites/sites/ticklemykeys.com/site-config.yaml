@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: site-config
+data:
+  site: ticklemykeys-com
+  namespace: ticklemykeys-com
+  host: ticklemykeys.com
+  webrootPath: /mnt/main/walkershare/waylon/sites/ticklemykeys.com
+  TELEMETRY_ENABLED: "enabled"
+  TELEMETRY_APP_NAME: "ticklemykeys"
+  TELEMETRY_ENVIRONMENT: "production"
+  TELEMETRY_VERSION: "unknown"
