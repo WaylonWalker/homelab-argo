@@ -21,7 +21,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: registry.wayl.one/hlab-auth:v0.15.0@sha256:18dce2374a5b7dbeafa46bde31c2ef28337e3c42fc91f7ecaaf7e68828692ee9
+          image: registry.wayl.one/hlab-auth:v0.15.1@sha256:7eedbe6aaa5bc21758b713642dfc01148c6fbd6cbc5fb39a06e14ff539f5d20c
           imagePullPolicy: Always
           envFrom:
             - configMapRef:
