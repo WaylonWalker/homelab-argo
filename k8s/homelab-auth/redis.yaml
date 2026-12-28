@@ -10,6 +10,8 @@ spec:
       app: redis
   template:
     metadata:
+      annotations:
+        hlab-auth.wayl.one/redis-acl-revision: "3845f4a6f13cf092dff55e26fbe90e01421dd34ecd48dbd1a135cea8f2a495ec"
       labels:
         app: redis
     spec:
