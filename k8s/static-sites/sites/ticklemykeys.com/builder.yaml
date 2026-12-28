@@ -1,7 +1,7 @@
 # In-cluster poller for the private TickleMyKeys site repo.
 # The builder clones main with the read-only deploy key in tmk-source-ssh,
-# rebuilds with the site scripts, and stages a release onto the NAS webroot.
-# Production activation stays off until TMK_AUTO_ACTIVATE is set to 1.
+# rebuilds with the site scripts, stages a release onto the NAS webroot,
+# and activates it once the checks pass.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -9,7 +9,7 @@ metadata:
   namespace: ticklemykeys-com
 data:
   pollSeconds: "60"
-  autoActivate: "0"
+  autoActivate: "1"
   markataVersion: "0.18.0"
   markataSha256: "8e776c767caf0c6d5b013830c60e735dda6eb79117de622d7480a53ef2b54602"
   watch.py: |
@@ -107,6 +107,15 @@ data:
                 if state.get("last_built") != sha:
                     print(f"main moved to {sha[:8]}", flush=True)
                     rebuild()
+                elif AUTO and not state.get("activated"):
+                    print(f"activating staged release for {sha[:8]}", flush=True)
+                    if sync() == sha:
+                        release = WEBROOT / "releases" / state["last_release"]
+                        run(["chmod", "-R", "a+rX", str(release)])
+                        run(["python3", "scripts/deploy_homelab.py", "--webroot", str(WEBROOT), "--activate-release", release.name], cwd=SRC)
+                        state["activated"] = True
+                        save_state(state)
+                        print(json.dumps(state, sort_keys=True), flush=True)
                 else:
                     print(f"main unchanged at {sha[:8]}", flush=True)
             except Exception as err:
@@ -125,11 +134,16 @@ metadata:
     app: builder
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: builder
   template:
     metadata:
+      annotations:
+        # Bump when the tmk-builder ConfigMap changes so the pod reloads it.
+        tmk-builder/config-revision: "2"
       labels:
         app: builder
     spec:

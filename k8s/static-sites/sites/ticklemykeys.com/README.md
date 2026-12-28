@@ -85,9 +85,10 @@ These redirects are temporary until the public edge has been verified.
 
 `builder.yaml` adds a falcon3 poller that clones the private site repo with
 the read-only `tmk-source-ssh` deploy key, rebuilds with the site scripts,
-and stages a NAS release. `autoActivate` stays `0` until an owner enables
-live activation. Create the secret out of band; do not commit the private
-key.
+and stages a NAS release. `autoActivate` is `1`, so each successful build of
+`main` goes live. Set it to `0` to stage only. Bump the
+`tmk-builder/config-revision` pod annotation whenever the ConfigMap changes.
+Create the secret out of band; do not commit the private key.
 
 ## Explicit DNS hold
 
