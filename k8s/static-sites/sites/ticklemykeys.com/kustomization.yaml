@@ -11,6 +11,7 @@ resources:
   - blog-redirect.yaml
   - wildcard-redirect.yaml
   - builder.yaml
+  - rynk-probe-routes.yaml
 
 replacements:
   - source:
@@ -138,3 +139,23 @@ patches:
         annotations:
           external-dns.kubernetes.io/controller: tmk-manual-cutover
           external-dns.alpha.kubernetes.io/controller: tmk-manual-cutover
+
+  # The TMK builder is a separate Deployment; this web Deployment has no
+  # writer for generated redirect files. Mount only the site-specific probe
+  # route, preserving the shared nginx template and other sites unchanged.
+  - target:
+      kind: Deployment
+      name: web
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: web
+      spec:
+        template:
+          spec:
+            volumes:
+              - name: nginx-generated
+                $patch: replace
+                configMap:
+                  name: tmk-rynk-probe-routes-v1
