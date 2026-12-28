@@ -1,0 +1,212 @@
+# In-cluster poller for the private TickleMyKeys site repo.
+# The builder clones main with the read-only deploy key in tmk-source-ssh,
+# rebuilds with the site scripts, and stages a release onto the NAS webroot.
+# Production activation stays off until TMK_AUTO_ACTIVATE is set to 1.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tmk-builder
+  namespace: ticklemykeys-com
+data:
+  pollSeconds: "60"
+  autoActivate: "0"
+  markataVersion: "0.18.0"
+  markataSha256: "8e776c767caf0c6d5b013830c60e735dda6eb79117de622d7480a53ef2b54602"
+  watch.py: |
+    #!/usr/bin/env python3
+    """Poll the private site repo and stage a TickleMyKeys release."""
+    from pathlib import Path
+    import hashlib, json, os, shutil, subprocess, tarfile, time, urllib.request
+
+    SRC = Path("/data/source")
+    WEBROOT = Path("/webroot")
+    STATE = WEBROOT / ".tmk-builder" / "state.json"
+    MARKATA = Path("/opt/markata/markata")
+    REPO = "git@github.com:ticklemykeys/ticklemykeys.com.git"
+    BRANCH = "main"
+    POLL = int(os.environ.get("TMK_POLL_SECONDS", "60"))
+    AUTO = os.environ.get("TMK_AUTO_ACTIVATE", "0") == "1"
+    VERSION = os.environ.get("TMK_MARKATA_VERSION", "0.18.0")
+    SHA256 = os.environ.get("TMK_MARKATA_SHA256", "")
+
+    def run(cmd, cwd=None, env=None):
+        merged = os.environ.copy()
+        if env:
+            merged.update(env)
+        proc = subprocess.run(cmd, cwd=cwd, env=merged, text=True, capture_output=True)
+        if proc.returncode:
+            raise RuntimeError((proc.stderr or proc.stdout).strip() or f"{cmd} failed")
+        return proc.stdout
+
+    def ensure_markata():
+        if MARKATA.is_file():
+            return
+        MARKATA.parent.mkdir(parents=True, exist_ok=True)
+        archive = Path("/tmp") / f"markata_{VERSION}_linux_x86_64.tar.gz"
+        url = f"https://github.com/WaylonWalker/markata/releases/download/v{VERSION}/{archive.name}"
+        urllib.request.urlretrieve(url, archive)
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        if SHA256 and digest != SHA256:
+            raise RuntimeError(f"Markata checksum mismatch: {digest}")
+        Path("/tmp/markata-extract").mkdir(parents=True, exist_ok=True)
+        with tarfile.open(archive) as tar:
+            tar.extractall("/tmp/markata-extract", filter="data")
+        found = next(Path("/tmp/markata-extract").rglob("markata"))
+        shutil.copy2(found, MARKATA)
+        MARKATA.chmod(0o755)
+
+    def remote_sha():
+        out = run(["git", "ls-remote", REPO, f"refs/heads/{BRANCH}"])
+        return out.split()[0]
+
+    def sync():
+        if not (SRC / ".git").is_dir():
+            if SRC.exists():
+                shutil.rmtree(SRC)
+            run(["git", "clone", "--branch", BRANCH, "--single-branch", REPO, str(SRC)])
+        else:
+            run(["git", "fetch", "--depth", "1", "origin", BRANCH], cwd=SRC)
+            run(["git", "checkout", "-B", BRANCH, "FETCH_HEAD"], cwd=SRC)
+            run(["git", "reset", "--hard", "FETCH_HEAD"], cwd=SRC)
+            run(["git", "clean", "-fd"], cwd=SRC)
+        return run(["git", "rev-parse", "HEAD"], cwd=SRC).strip()
+
+    def load_state():
+        if STATE.is_file():
+            return json.loads(STATE.read_text())
+        return {}
+
+    def save_state(state):
+        STATE.parent.mkdir(parents=True, exist_ok=True)
+        STATE.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
+
+    def rebuild():
+        ensure_markata()
+        sha = sync()
+        env = {"MARKATA_BIN": str(MARKATA)}
+        run(["python3", "scripts/build_blog.py", "--check-migration"], cwd=SRC, env=env)
+        run(["python3", "scripts/test_markata_adapter.py"], cwd=SRC, env=env)
+        run(["python3", "scripts/build_blog.py"], cwd=SRC, env=env)
+        run(["python3", "scripts/deploy_homelab.py", "--webroot", str(WEBROOT), "--check-only"], cwd=SRC, env=env)
+        staged = run(["python3", "scripts/deploy_homelab.py", "--webroot", str(WEBROOT), "--stage-only"], cwd=SRC, env=env)
+        release = Path(staged.split()[1].rstrip(";"))
+        run(["chmod", "-R", "a+rX", str(release)])
+        state = {"last_built": sha, "last_release": release.name, "activated": False}
+        if AUTO:
+            run(["python3", "scripts/deploy_homelab.py", "--webroot", str(WEBROOT), "--activate-release", release.name], cwd=SRC, env=env)
+            state["activated"] = True
+        save_state(state)
+        print(json.dumps(state, sort_keys=True), flush=True)
+
+    def main():
+        ensure_markata()
+        while True:
+            try:
+                sha = remote_sha()
+                state = load_state()
+                if state.get("last_built") != sha:
+                    print(f"main moved to {sha[:8]}", flush=True)
+                    rebuild()
+                else:
+                    print(f"main unchanged at {sha[:8]}", flush=True)
+            except Exception as err:
+                print(f"watch error: {err}", flush=True)
+            time.sleep(POLL)
+
+    if __name__ == "__main__":
+        main()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: builder
+  namespace: ticklemykeys-com
+  labels:
+    app: builder
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: builder
+  template:
+    metadata:
+      labels:
+        app: builder
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: falcon3
+      containers:
+        - name: builder
+          image: ghcr.io/waylonwalker/markata-go-builder:sha-50eac02
+          imagePullPolicy: IfNotPresent
+          command: ["python3", "/config/watch.py"]
+          env:
+            - name: TMK_POLL_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: tmk-builder
+                  key: pollSeconds
+            - name: TMK_AUTO_ACTIVATE
+              valueFrom:
+                configMapKeyRef:
+                  name: tmk-builder
+                  key: autoActivate
+            - name: TMK_MARKATA_VERSION
+              valueFrom:
+                configMapKeyRef:
+                  name: tmk-builder
+                  key: markataVersion
+            - name: TMK_MARKATA_SHA256
+              valueFrom:
+                configMapKeyRef:
+                  name: tmk-builder
+                  key: markataSha256
+            - name: GIT_SSH_COMMAND
+              value: ssh -i /ssh-key/id_ed25519 -o UserKnownHostsFile=/ssh-known-hosts/known_hosts -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes
+            - name: GIT_CONFIG_COUNT
+              value: "1"
+            - name: GIT_CONFIG_KEY_0
+              value: safe.directory
+            - name: GIT_CONFIG_VALUE_0
+              value: /data/source
+          volumeMounts:
+            - name: webroot
+              mountPath: /webroot
+            - name: source
+              mountPath: /data
+            - name: source-ssh-key
+              mountPath: /ssh-key
+              readOnly: true
+            - name: source-ssh-known-hosts
+              mountPath: /ssh-known-hosts
+              readOnly: true
+            - name: builder-config
+              mountPath: /config
+              readOnly: true
+          resources:
+            requests:
+              cpu: 25m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+      volumes:
+        - name: webroot
+          persistentVolumeClaim:
+            claimName: webroot
+        - name: source
+          emptyDir: {}
+        - name: source-ssh-key
+          secret:
+            secretName: tmk-source-ssh
+            defaultMode: 0400
+        - name: source-ssh-known-hosts
+          secret:
+            secretName: tmk-source-ssh
+            items:
+              - key: known_hosts
+                path: known_hosts
+            defaultMode: 0444
+        - name: builder-config
+          configMap:
+            name: tmk-builder
+            defaultMode: 0555

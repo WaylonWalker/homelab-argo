@@ -9,6 +9,8 @@ resources:
   - ../../components/hostpath-webroot
   - site-config.yaml
   - blog-redirect.yaml
+  - wildcard-redirect.yaml
+  - builder.yaml
 
 replacements:
   - source:
@@ -60,6 +62,13 @@ replacements:
       - select:
           kind: ConfigMap
           name: site-config
+        fieldPaths:
+          - metadata.namespace
+        options:
+          create: true
+      - select:
+          kind: ConfigMap
+          name: tmk-builder
         fieldPaths:
           - metadata.namespace
         options:

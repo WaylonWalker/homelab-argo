@@ -70,11 +70,34 @@ Check the actual HTTPS response (without overriding scheme or Host) through
 the intended edge before cutover. The shared nginx immutable CSS/font/SVG
 cache also means asset URLs must change when their content changes.
 
+## Wildcard hostname
+
+`*.ticklemykeys.com` has its own Ingress and a site-scoped Traefik
+RedirectRegex middleware. Unlisted subdomains, including `www`, redirect
+to the same path on `https://ticklemykeys.com/`. The apex Ingress and the
+`blog.ticklemykeys.com` alias stay more specific and keep their own
+routers. `app.ticklemykeys.com` remains on its existing Fly CNAME and
+must not be pointed at the tunnel.
+
+These redirects are temporary until the public edge has been verified.
+
+## Homelab rebuild watcher
+
+`builder.yaml` adds a falcon3 poller that clones the private site repo with
+the read-only `tmk-source-ssh` deploy key, rebuilds with the site scripts,
+and stages a NAS release. `autoActivate` stays `0` until an owner enables
+live activation. Create the secret out of band; do not commit the private
+key.
+
 ## Explicit DNS hold
 
-Both Ingresses opt out of ExternalDNS with the documented controller annotation
-(current and legacy prefixes) so even a missing record cannot be created during
-origin validation. Existing create-only policy additionally prevents updating
-existing records. Keep the opt-out through the separate owner-approved manual
-DNS cutover; only change it later if intentional ExternalDNS ownership is wanted.
+The apex, blog, and wildcard Ingresses opt out of ExternalDNS with the
+documented controller annotation (current and legacy prefixes) so even a
+missing record cannot be created during origin validation. Existing
+create-only policy additionally prevents updating existing records. Keep
+the opt-out through the separate owner-approved manual DNS cutover; only
+change it later if intentional ExternalDNS ownership is wanted. Apex and
+blog already have Cloudflare Pages records, so create-only cannot move
+them. A missing `*.ticklemykeys.com` record can be created later, after
+the hold is lifted or the record is added by hand.
 See https://kubernetes-sigs.github.io/external-dns/latest/docs/annotations/annotations/#external-dnskubernetesiocontroller.

@@ -1,0 +1,34 @@
+# Catch-all for *.ticklemykeys.com after DNS points the wildcard at the tunnel.
+# More specific Ingress hosts keep apex and blog on their own routers.
+# app.ticklemykeys.com stays on its existing Fly CNAME and must not be pointed here.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: wildcard-canonical
+spec:
+  redirectRegex:
+    regex: '^https?://(?i:[a-z0-9-]+\.ticklemykeys\.com)(:[0-9]+)?/(.*)$'
+    replacement: 'https://ticklemykeys.com/${2}'
+    permanent: false
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wildcard
+  annotations:
+    external-dns.kubernetes.io/controller: tmk-manual-cutover
+    external-dns.alpha.kubernetes.io/controller: tmk-manual-cutover
+    traefik.ingress.kubernetes.io/router.middlewares: ticklemykeys-com-wildcard-canonical@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: '*.ticklemykeys.com'
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80
