@@ -18,4 +18,4 @@ curl -fsS -H 'Content-Type: application/json' --data '{}' \
   jq -e '.challenge_id and .challenge'
 ```
 
-Update the Redis deployment's `hlab-auth.wayl.one/redis-acl-revision` annotation when changing the sealed ACL so Redis starts with the new rules.
+When changing the sealed ACL, set `HLAB_REDIS_ACL_SHA256` in the Redis deployment to the SHA-256 checksum of the updated `users.acl` file. Redis waits for that file to reach the pod before starting.

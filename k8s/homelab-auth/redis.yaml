@@ -10,8 +10,6 @@ spec:
       app: redis
   template:
     metadata:
-      annotations:
-        hlab-auth.wayl.one/redis-acl-revision: "3845f4a6f13cf092dff55e26fbe90e01421dd34ecd48dbd1a135cea8f2a495ec"
       labels:
         app: redis
     spec:
@@ -19,8 +17,17 @@ spec:
       containers:
         - name: redis
           image: docker.io/library/redis:7-alpine
-          command: ["redis-server"]
-          args: ["--save", "", "--appendonly", "no", "--aclfile", "/etc/redis-auth/users.acl"]
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              acl_path=/etc/redis-auth/users.acl
+              while [ "$(sha256sum "$acl_path" | cut -d ' ' -f 1)" != "$HLAB_REDIS_ACL_SHA256" ]; do
+                sleep 1
+              done
+              exec redis-server --save "" --appendonly no --aclfile "$acl_path"
+          env:
+            - name: HLAB_REDIS_ACL_SHA256
+              value: "e2dc956ac6a61c3e78ebf28786312f0dbfc146fa256445744fa86ce372ae8a1e"
           ports:
             - containerPort: 6379
               name: redis
