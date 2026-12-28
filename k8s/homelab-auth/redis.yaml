@@ -13,11 +13,12 @@ spec:
       labels:
         app: redis
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: redis
           image: docker.io/library/redis:7-alpine
           command: ["redis-server"]
-          args: ["--save", "", "--appendonly", "no"]
+          args: ["--save", "", "--appendonly", "no", "--aclfile", "/etc/redis-auth/users.acl"]
           ports:
             - containerPort: 6379
               name: redis
@@ -32,9 +33,18 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: credentials
+              mountPath: /etc/redis-auth
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: credentials
+          secret:
+            secretName: hlab-auth-credentials
+            items:
+              - key: users.acl
+                path: users.acl
 ---
 apiVersion: v1
 kind: Service

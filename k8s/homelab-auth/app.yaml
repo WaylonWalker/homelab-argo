@@ -21,13 +21,24 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: registry.wayl.one/hlab-auth:v0.15.1@sha256:7eedbe6aaa5bc21758b713642dfc01148c6fbd6cbc5fb39a06e14ff539f5d20c
+          image: registry.wayl.one/hlab-auth:v0.15.2@sha256:88c539aa9b8629160ca8726cddeef52eeb17ab6077cad7d4b0e50a1d95ad3b12
           imagePullPolicy: Always
           envFrom:
             - configMapRef:
                 name: hlab-auth-config
             - secretRef:
                 name: hlab-auth-secrets
+          env:
+            - name: HLAB_AUTH_SESSION_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hlab-auth-credentials
+                  key: SESSION_SIGNING_KEY
+            - name: HLAB_AUTH_REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: hlab-auth-credentials
+                  key: REDIS_URL
           ports:
             - containerPort: 8000
               name: http
