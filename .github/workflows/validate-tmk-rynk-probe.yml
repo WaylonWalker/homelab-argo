@@ -1,0 +1,91 @@
+name: Verify TMK Rynk probe origin
+on:
+  pull_request:
+    paths:
+      - 'k8s/static-sites/sites/ticklemykeys.com/**'
+      - 'k8s/static-sites/base/**'
+      - '.github/workflows/validate-tmk-rynk-probe.yml'
+permissions:
+  contents: read
+jobs:
+  origin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Render site overlay and verify dedicated route mount
+        run: |
+          python3 -m pip install --quiet 'PyYAML==6.0.3'
+          kubectl kustomize k8s/static-sites/sites/ticklemykeys.com > "$RUNNER_TEMP/tmk-rendered.yaml"
+          python3 - <<'PY'
+          import pathlib, os, yaml
+          root = pathlib.Path(os.environ["RUNNER_TEMP"])
+          docs = list(yaml.safe_load_all((root / "tmk-rendered.yaml").read_text()))
+          web = next(d for d in docs if d["kind"] == "Deployment" and d["metadata"]["name"] == "web")
+          spec = web["spec"]["template"]["spec"]
+          volumes = [v for v in spec["volumes"] if v["name"] == "nginx-generated"]
+          assert len(volumes) == 1 and set(volumes[0]) == {"name", "configMap"}
+          route_name = volumes[0]["configMap"]["name"]
+          route = next(d for d in docs if d["kind"] == "ConfigMap" and d["metadata"]["name"] == route_name)
+          assert route["metadata"]["namespace"] == "ticklemykeys-com"
+          nginx = next(c for c in spec["containers"] if c["name"] == "nginx")
+          assert nginx["image"] == "nginx:1.30.7-alpine@sha256:4d1d4ce08432dc7dfe4af762cb224ce6b5273ae878f41e020ea2425d02ea91a4"
+          assert any(m["name"] == "nginx-generated" and m["mountPath"] == "/etc/nginx/generated" for m in nginx["volumeMounts"])
+          generated = root / "tmk-generated"; generated.mkdir()
+          for name, value in route["data"].items():
+              assert name == "redirects-rynk-probe.conf"
+              (generated / name).write_text(value)
+          config = next(d for d in docs if d["kind"] == "ConfigMap" and d["metadata"]["name"] == "nginx-conf")
+          templates = root / "tmk-templates"; templates.mkdir()
+          (templates / "default.conf.template").write_text(config["data"]["default.conf.template"])
+          PY
+      - name: Run actual pinned origin nginx with isolated fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          web="$RUNNER_TEMP/tmk-web"
+          mkdir -p "$web/current/tools/rynk-probe/pkg" "$web/current/blog"
+          printf '<html><head><title>fixture</title></head><body>test</body></html>\n' > "$web/current/index.html"
+          cp "$web/current/index.html" "$web/current/blog/index.html"
+          cp "$web/current/index.html" "$web/current/tools/rynk-probe/index.html"
+          printf 'export const probe = true;\n' > "$web/current/tools/rynk-probe/probe.mjs"
+          printf 'export const core = true;\n' > "$web/current/tools/rynk-probe/pkg/rynk_wasm.js"
+          printf '\000asm\001\000\000\000' > "$web/current/tools/rynk-probe/pkg/rynk_wasm_bg.wasm"
+          printf 'body { color: black; }\n' > "$web/current/tools/rynk-probe/probe.css"
+          trap 'docker logs tmk-probe-nginx || true; docker rm -f tmk-probe-nginx || true' EXIT
+          docker run --rm -d --name tmk-probe-nginx -p 127.0.0.1:0:80 \
+            -e 'NGINX_ENVSUBST_FILTER=^(TELEMETRY_ENABLED|TELEMETRY_APP_NAME|TELEMETRY_ENVIRONMENT|TELEMETRY_VERSION)$' \
+            -e TELEMETRY_ENABLED=enabled -e TELEMETRY_APP_NAME=ticklemykeys \
+            -e TELEMETRY_ENVIRONMENT=production -e TELEMETRY_VERSION=fixture \
+            -v "$web:/usr/share/nginx/html:ro" \
+            -v "$RUNNER_TEMP/tmk-templates:/etc/nginx/templates:ro" \
+            -v "$RUNNER_TEMP/tmk-generated:/etc/nginx/generated:ro" \
+            nginx:1.30.7-alpine@sha256:4d1d4ce08432dc7dfe4af762cb224ce6b5273ae878f41e020ea2425d02ea91a4
+          address="http://$(docker port tmk-probe-nginx 80/tcp | head -n1)"
+          curl_probe() { curl --fail --silent --show-error -A 'Mozilla/5.0' -H 'Host: ticklemykeys.com' -H 'X-Forwarded-Proto: https' -H 'Accept: text/html' "$@"; }
+          for _ in {1..30}; do
+            if curl_probe "$address/index.html" -o /dev/null; then break; fi
+            sleep 1
+          done
+          curl_probe "$address/index.html" | grep -q 'telemetry.wayl.one/assets/faro-bootstrap.js'
+          curl_probe "$address/blog/index.html" | grep -q 'telemetry.wayl.one/assets/faro-bootstrap.js'
+          code="$(curl -s -o "$RUNNER_TEMP/redirect" -D "$RUNNER_TEMP/redirect-headers" -w '%{http_code}' -H 'Host: ticklemykeys.com' -H 'X-Forwarded-Proto: https' -H 'Accept: text/html' "$address/tools/rynk-probe")"
+          test "$code" = 301
+          grep -qi '^location: /tools/rynk-probe/' "$RUNNER_TEMP/redirect-headers"
+          ! grep -q faro-bootstrap "$RUNNER_TEMP/redirect"
+          curl_probe "$address/tools/rynk-probe/" -D "$RUNNER_TEMP/probe-headers" -o "$RUNNER_TEMP/probe.html"
+          cmp "$web/current/tools/rynk-probe/index.html" "$RUNNER_TEMP/probe.html"
+          grep -qi '^cache-control: no-store' "$RUNNER_TEMP/probe-headers"
+          grep -qi '^permissions-policy: usb=(self), bluetooth=(self), hid=()' "$RUNNER_TEMP/probe-headers"
+          grep -qi "^content-security-policy: .*connect-src 'self'" "$RUNNER_TEMP/probe-headers"
+          for pair in "probe.mjs:application/javascript" "pkg/rynk_wasm.js:application/javascript" "pkg/rynk_wasm_bg.wasm:application/wasm" "probe.css:text/css"; do
+            asset="${pair%%:*}"; mime="${pair#*:}"
+            curl_probe "$address/tools/rynk-probe/$asset" -D "$RUNNER_TEMP/asset-headers" -o "$RUNNER_TEMP/asset"
+            grep -qi "^content-type: $mime" "$RUNNER_TEMP/asset-headers"
+            cmp "$web/current/tools/rynk-probe/$asset" "$RUNNER_TEMP/asset"
+          done
+          test "$(curl -s -o "$RUNNER_TEMP/missing" -w '%{http_code}' -H 'Host: ticklemykeys.com' -H 'X-Forwarded-Proto: https' "$address/tools/rynk-probe/missing.mjs")" = 404
+          ! grep -q faro-bootstrap "$RUNNER_TEMP/missing"
+          echo "Pinned nginx serves route bytes, JS/MJS/WASM MIME, no telemetry, and preserves normal site instrumentation."

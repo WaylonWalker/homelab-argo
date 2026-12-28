@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tmk-rynk-probe-routes-v1
+  namespace: ticklemykeys-com
+data:
+  redirects-rynk-probe.conf: |
+    # Only mounted by the TickleMyKeys nginx Deployment.
+    location = /tools/rynk-probe {
+        sub_filter '</head>' '</head>';
+        add_header Cache-Control "no-store" always;
+        add_header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'" always;
+        return 301 /tools/rynk-probe/;
+    }
+    location ^~ /tools/rynk-probe/ {
+        # Override inherited HTML Faro insertion. The substitution is an exact
+        # no-op, keeping the reviewed page bytes and disabling vendor instrumentation.
+        sub_filter '</head>' '</head>';
+        types {
+            text/html html;
+            text/css css;
+            application/javascript js mjs;
+            application/wasm wasm;
+            application/json json;
+            text/plain txt md lock;
+        }
+        default_type application/octet-stream;
+        add_header Cache-Control "no-store" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "no-referrer" always;
+        add_header Permissions-Policy "usb=(self), bluetooth=(self), hid=()" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" always;
+        error_page 404 = @tmk_rynk_probe_missing;
+        try_files /current$clean_uri/index.html /current$uri =404;
+    }
+    location @tmk_rynk_probe_missing {
+        default_type text/plain;
+        add_header Cache-Control "no-store" always;
+        return 404 "Probe asset not found.\n";
+    }
