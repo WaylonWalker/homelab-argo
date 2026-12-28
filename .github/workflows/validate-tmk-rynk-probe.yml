@@ -64,13 +64,13 @@ jobs:
             -v "$RUNNER_TEMP/tmk-generated:/etc/nginx/generated:ro" \
             nginx:1.30.7-alpine@sha256:4d1d4ce08432dc7dfe4af762cb224ce6b5273ae878f41e020ea2425d02ea91a4
           address="http://$(docker port tmk-probe-nginx 80/tcp | head -n1)"
-          curl_probe() { curl --fail --silent --show-error -H 'Host: ticklemykeys.com' -H 'X-Forwarded-Proto: https' -H 'Accept: text/html' "$@"; }
+          curl_probe() { curl --fail --silent --show-error -A 'Mozilla/5.0' -H 'Host: ticklemykeys.com' -H 'X-Forwarded-Proto: https' -H 'Accept: text/html' "$@"; }
           for _ in {1..30}; do
-            if curl_probe "$address/" -o /dev/null; then break; fi
+            if curl_probe "$address/index.html" -o /dev/null; then break; fi
             sleep 1
           done
-          curl_probe "$address/" | grep -q 'telemetry.wayl.one/assets/faro-bootstrap.js'
-          curl_probe "$address/blog/" | grep -q 'telemetry.wayl.one/assets/faro-bootstrap.js'
+          curl_probe "$address/index.html" | grep -q 'telemetry.wayl.one/assets/faro-bootstrap.js'
+          curl_probe "$address/blog/index.html" | grep -q 'telemetry.wayl.one/assets/faro-bootstrap.js'
           code="$(curl -s -o "$RUNNER_TEMP/redirect" -D "$RUNNER_TEMP/redirect-headers" -w '%{http_code}' -H 'Host: ticklemykeys.com' -H 'X-Forwarded-Proto: https' -H 'Accept: text/html' "$address/tools/rynk-probe")"
           test "$code" = 301
           grep -qi '^location: /tools/rynk-probe/' "$RUNNER_TEMP/redirect-headers"
