@@ -147,15 +147,12 @@ patches:
       kind: Deployment
       name: web
     patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: web
-      spec:
-        template:
-          spec:
-            volumes:
-              - name: nginx-generated
-                $patch: replace
-                configMap:
-                  name: tmk-rynk-probe-routes-v1
+      - op: test
+        path: /spec/template/spec/volumes/2/name
+        value: nginx-generated
+      - op: replace
+        path: /spec/template/spec/volumes/2
+        value:
+          name: nginx-generated
+          configMap:
+            name: tmk-rynk-probe-routes-v1
