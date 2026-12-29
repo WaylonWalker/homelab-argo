@@ -2,55 +2,47 @@ project_identifier: markata-docs
 project_name: markata-docs
 environment: prod
 namespaceOverride: markata-docs
-
 podSecurityContext:
   fsGroup: 1000
   # The source PVC can contain Git metadata created by an earlier pod. Apply
   # the group recursively so the non-root initializer can update its reflogs.
   fsGroupChangePolicy: Always
-
 nodeSelector:
   kubernetes.io/hostname: falcon3
-
 offline:
   enabled: true
-
 # The documentation content does not use encrypted posts.
 markataEncryption:
   secretName: ""
-
 ingress:
   enabled: false
   host: markata.waylonwalker.com
   ingressClassName: traefik
-
 storage:
   source:
     mode: pvc
     storageClassName: longhorn-build-fast
     size: 3Gi
     accessModes:
-      - ReadWriteOnce
+    - ReadWriteOnce
   site:
     mode: pvc
     existingClaimName: markata-docs-site
     accessModes:
-      - ReadWriteOnce
+    - ReadWriteOnce
   cache:
     enabled: false
   search:
     size: 1Gi
     storageClassName: longhorn-build-fast
     accessModes:
-      - ReadWriteOnce
-
+    - ReadWriteOnce
 build:
   enabled: false
   builderImage:
     name: ghcr.io/waylonwalker/markata-go-builder
-    tag: sha-50eac02
+    tag: sha-5409771
   fast: false
-
 builderAdmin:
   enabled: true
   strategy:
@@ -83,7 +75,7 @@ builderAdmin:
     existingSecretKey: webhook-secret
   auth:
     trustedProxyCIDRs:
-      - 10.42.0.0/16
+    - 10.42.0.0/16
   ingress:
     enabled: true
     host: build.markata.dev
@@ -106,11 +98,9 @@ builderAdmin:
     traefikPodSelector:
       app.kubernetes.io/name: traefik
       app.kubernetes.io/instance: traefik-kube-system
-
 search:
   enabled: false
   configPath: /data/source/markata-docs.toml
-
 site:
   replicaCount: 2
   image:
