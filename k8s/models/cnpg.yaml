@@ -52,3 +52,13 @@ spec:
   cluster:
     name: models-db
   method: barmanObjectStore
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: models-db-rustfs-validation
+  namespace: models
+spec:
+  cluster:
+    name: models-db
+  method: barmanObjectStore
