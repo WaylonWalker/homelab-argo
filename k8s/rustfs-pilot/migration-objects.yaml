@@ -1,13 +1,13 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: rustfs-data-migration-test-2
+  name: rustfs-data-migration-objects
   namespace: rustfs-pilot
   labels:
     app: rustfs-migration
 spec:
   backoffLimit: 0
-  activeDeadlineSeconds: 3600
+  activeDeadlineSeconds: 86400
   template:
     metadata:
       labels:
@@ -17,7 +17,7 @@ spec:
       nodeSelector:
         zfs-main-pool: "true"
       containers:
-        - name: mirror-test-bucket
+        - name: mirror-minio-buckets
           image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727
           imagePullPolicy: IfNotPresent
           command:
@@ -31,9 +31,18 @@ spec:
               mc alias set target-rustfs \
                 http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000 \
                 "$RUSTFS_ACCESS_KEY" "$RUSTFS_SECRET_KEY" --api S3v4
-              mc mb --ignore-existing target-rustfs/my-test-bucket
-              mc mirror --overwrite --retry --summary \
-                source-minio/my-test-bucket target-rustfs/my-test-bucket
+              for bucket in \
+                config-editor dropper duckdb-playground k8s-pages \
+                longhorn-system models models-dev my-test-bucket mypages \
+                nextcloud performpeoria-dev-cnpg-backups \
+                performpeoria-prod-cnpg-backups photoprism postiz redis \
+                rhiannonwalker rhiannonwalker-dev shots shots-dev shots2 \
+                thoughts waylonwalker.com; do
+                echo "Mirroring $bucket"
+                mc mb --ignore-existing "target-rustfs/$bucket"
+                mc mirror --overwrite --retry --summary \
+                  "source-minio/$bucket" "target-rustfs/$bucket"
+              done
           envFrom:
             - secretRef:
                 name: minio-source-credentials
