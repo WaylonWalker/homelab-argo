@@ -1,6 +1,6 @@
 image:
   repository: registry.wayl.one/article-listener
-  tag: "812025f-policymatch20261226"
+  tag: "d79f2bc-media-link-chips"
   pullPolicy: IfNotPresent
 imagePullSecrets:
   - name: registry-pull

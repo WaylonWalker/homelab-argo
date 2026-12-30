@@ -1,6 +1,6 @@
 image:
   repository: registry.wayl.one/brainrot
-  tag: "f24df8f-policymatch20261226"
+  tag: "a882267-media-link-chips"
   pullPolicy: IfNotPresent
 imagePullSecrets:
   - name: registry-pull
