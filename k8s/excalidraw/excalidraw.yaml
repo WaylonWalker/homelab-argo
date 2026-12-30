@@ -72,7 +72,6 @@ spec:
           name: excalidraw
           ports:
             - containerPort: 80
-              hostPort: 3000
               protocol: TCP
           resources: {}
           stdin: true
@@ -90,6 +89,7 @@ metadata:
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
+  ingressClassName: traefik
   rules:
     - host: excalidraw.wayl.one
       http:

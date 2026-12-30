@@ -24,7 +24,7 @@ spec:
         app.kubernetes.io/name: filebrowser
     spec:
       containers:
-      - image: docker.io/filebrowser/filebrowser:v2.33.10
+      - image: docker.io/filebrowser/filebrowser:v2.63.21
         imagePullPolicy: IfNotPresent
         name: filebrowser
         ports:

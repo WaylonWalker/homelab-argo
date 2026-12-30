@@ -705,23 +705,6 @@ argo-copy-password:
     kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d | xclip -selection clipboard
     echo 'password copied to clipboard'
 
-argo-workflows-token: argo-workflows-echo-token argo-workflows-copy-token
-
-argo-workflows-echo-token:
-    #!/bin/bash
-    echo 'workflows token: '
-    kubectl get secret waylon.service-account-token -o=jsonpath='{.data.token}' -n argo-workflows | base64 --decode | tr -d '\n' | xargs -I {} echo 'Bearer {}'; echo
-
-argo-workflows-copy-token:
-    #!/bin/bash
-    kubectl get secret waylon.service-account-token -o=jsonpath='{.data.token}' -n argo-workflows | base64 --decode | tr -d '\n' | xargs -I {} echo 'Bearer {}' | xclip -selection clipboard
-    echo 'token copied to clipboard'
-
-argo-workflows-copy-token-reader:
-    #!/bin/bash
-    kubectl get secret reader.service-account-token -o=jsonpath='{.data.token}' -n reader | base64 --decode | tr -d '\n' | xargs -I {} echo 'Bearer {}' | xclip -selection clipboard
-    echo 'token copied to clipboard'
-
 play playbook='common':
     #!/bin/bash
     set -euxo pipefail
