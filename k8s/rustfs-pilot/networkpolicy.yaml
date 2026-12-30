@@ -46,3 +46,43 @@ spec:
       ports:
         - protocol: TCP
           port: 9000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: dropper
+          podSelector:
+            matchLabels:
+              service: dropper-wayl-one
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: dropper
+          podSelector:
+            matchLabels:
+              app: dropper-backup
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: shot
+          podSelector:
+            matchLabels:
+              app: shot-wayl-one
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: shot
+          podSelector:
+            matchLabels:
+              app: shot-wayl-one-worker
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: shots-dev
+          podSelector:
+            matchLabels:
+              app: shot-wayl-one
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: shots-dev
+          podSelector:
+            matchLabels:
+              app: shot-wayl-one-worker
+      ports:
+        - protocol: TCP
+          port: 9000
