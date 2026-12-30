@@ -95,12 +95,10 @@ data:
       port: 80
       listen: "0.0.0.0"
       baseURL: ""
-      trustProxyHeaders: true
     server:
       cacheDir: /database/tmp
       database:
         path: /database/database.sqlite
-        migrateFrom: /database/filebrowser.db.old
       sources:
         - name: files
           path: /srv
