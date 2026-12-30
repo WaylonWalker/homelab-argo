@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: rustfs-iam-bootstrap-v2
+  name: rustfs-iam-bootstrap-v3
   namespace: rustfs-pilot
   labels:
     app: rustfs-migration
@@ -73,6 +73,7 @@ spec:
                 fi
                 rc admin service-account create target-rustfs "$access_key" \
                   --secret-from-env "$secret_env" --user "$parent" \
+                  --name "${parent}-app" \
                   --description "Migrated from MinIO" --json -q >/dev/null
                 echo "Created service account for: $parent"
               }
