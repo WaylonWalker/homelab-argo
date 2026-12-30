@@ -1,12 +1,12 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: rustfs-iam-bootstrap
+  name: rustfs-iam-bootstrap-v2
   namespace: rustfs-pilot
   labels:
     app: rustfs-migration
 spec:
-  backoffLimit: 0
+  backoffLimit: 3
   activeDeadlineSeconds: 86400
   template:
     metadata:
@@ -25,8 +25,18 @@ spec:
           args:
             - |
               endpoint=http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000
-              rc alias set target-rustfs "$endpoint" \
-                "$RUSTFS_ACCESS_KEY" "$RUSTFS_SECRET_KEY" --json -q >/dev/null
+              attempt=1
+              until rc alias set target-rustfs "$endpoint" \
+                "$RUSTFS_ACCESS_KEY" "$RUSTFS_SECRET_KEY" --json -q \
+                >/dev/null 2>&1; do
+                if [ "$attempt" -ge 12 ]; then
+                  echo "RustFS S3/Admin endpoint did not become reachable" >&2
+                  exit 1
+                fi
+                echo "Waiting for RustFS endpoint (attempt $attempt)"
+                sleep 5
+                attempt=$((attempt + 1))
+              done
               rc admin policy ls target-rustfs --json >/dev/null
 
               ensure_policy() {
