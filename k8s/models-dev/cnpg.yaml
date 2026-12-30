@@ -21,7 +21,7 @@ spec:
         compression: gzip
       data:
         compression: gzip
-      endpointURL: "http://minio.minio.svc.cluster.local:9000"
+      endpointURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
       destinationPath: "s3://models-dev/db"
       s3Credentials:
         accessKeyId:
