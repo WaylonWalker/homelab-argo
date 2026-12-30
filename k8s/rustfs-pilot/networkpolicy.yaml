@@ -20,3 +20,19 @@ spec:
       ports:
         - protocol: TCP
           port: 9000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: models
+          podSelector:
+            matchLabels:
+              cnpg.io/cluster: models-db
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: models-dev
+          podSelector:
+            matchLabels:
+              cnpg.io/cluster: models-dev-db
+      ports:
+        - protocol: TCP
+          port: 9000
