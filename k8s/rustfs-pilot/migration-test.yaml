@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: rustfs-data-migration-test
+  name: rustfs-data-migration-test-2
   namespace: rustfs-pilot
   labels:
     app: rustfs-migration
