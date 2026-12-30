@@ -90,7 +90,7 @@ metadata:
   name: shot-wayl-one
   namespace: shots-dev
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: shot-wayl-one
@@ -157,7 +157,7 @@ spec:
                   name: shots-dev-secret
                   key: REDIS_URL
             - name: AWS_ENDPOINT_URL
-              value: http://minio.minio.svc.cluster.local:9000
+              value: http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000
           envFrom:
             - secretRef:
                 name: shots-dev-minio-secret
@@ -182,7 +182,7 @@ metadata:
   name: shot-wayl-one-worker
   namespace: shots-dev
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: shot-wayl-one-worker
@@ -243,7 +243,7 @@ spec:
                   name: shots-dev-secret
                   key: REDIS_URL
             - name: AWS_ENDPOINT_URL
-              value: http://minio.minio.svc.cluster.local:9000
+              value: http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000
           envFrom:
             - secretRef:
                 name: shots-dev-minio-secret
@@ -302,7 +302,7 @@ metadata:
   namespace: shots-dev
 spec:
   schedule: "*/15 * * * *"
-  suspend: true
+  suspend: false
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 2

@@ -59,7 +59,7 @@ metadata:
   name: dropper-wayl-one
   namespace: dropper
 spec:
-  replicas: 0
+  replicas: 3
   selector:
     matchLabels:
       service: dropper-wayl-one
@@ -160,7 +160,7 @@ spec:
             - name: DROPPER_BACKEND_CORS_ORIGINS
               value: '["https://thoughts.wayl.one", "https://thoughts-dev.wayl.one", "https://md.waylonwalker.com", "https://md-dev.waylonwalker.com", "https://thoughts.wayl.one", "https://thoughts-dev.wayl.one", "https://md.waylonwalker.com", "https://md-dev.waylonwalker.com", "https://waylonwalker.com", "http://localhost:8000", "http://localhost:8987"]'
             - name: AWS_ENDPOINT_URL
-              value: "https://minio.wayl.one"
+              value: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             - name: DB_USER
               valueFrom:
                 secretKeyRef:
@@ -271,13 +271,16 @@ metadata:
   namespace: dropper
 spec:
   schedule: "0 0 * * *"
-  suspend: true
+  suspend: false
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
       ttlSecondsAfterFinished: 604800
       template:
+        metadata:
+          labels:
+            app: dropper-backup
         spec:
           containers:
             - name: dropper-backup
@@ -311,7 +314,7 @@ spec:
                       name: dropper-secret
                       key: BACKEND_CORS_ORIGINS
                 - name: AWS_ENDPOINT_URL
-                  value: "https://minio.wayl.one"
+                  value: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
                 - name: DB_USER
                   valueFrom:
                     secretKeyRef:
@@ -392,7 +395,7 @@ spec:
 #               name: dropper-secret
 #               key: BACKEND_CORS_ORIGINS
 #         - name: AWS_ENDPOINT_URL
-#           value: "https://minio.wayl.one"
+#           value: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
 #         - name: DROPPER_STORAGE_DIR
 #           value: /data
 #         - name: DROPPER_CACHE_DIR
