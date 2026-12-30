@@ -8,42 +8,6 @@
 ---
 
 ---
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: code-server
-  namespace: argocd
-spec:
-  project: default
-  destination:
-    server: 'https://kubernetes.default.svc'
-    namespace: code-server
-  source:
-    path: code-server
-    repoURL: 'https://github.com/waylonwalker/homelab-argo'
-    targetRevision: HEAD
-  syncPolicy:
-    automated:
-      prune: true
----
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: jupyter
-  namespace: argocd
-spec:
-  project: default
-  destination:
-    namespace: jupyter
-    server: 'https://kubernetes.default.svc'
-  source:
-    path: jupyter
-    repoURL: 'https://github.com/waylonwalker/homelab-argo'
-    targetRevision: HEAD
-  syncPolicy:
-    automated:
-      prune: true
----
 
 ---
 
@@ -69,66 +33,11 @@ spec:
 #       prune: true
 #
 ---
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: matrix
-  namespace: argocd
-spec:
-  project: default
-  destination:
-    namespace: matrix
-    server: 'https://kubernetes.default.svc'
-  source:
-    path: matrix
-    repoURL: 'https://github.com/waylonwalker/homelab-argo'
-    targetRevision: HEAD
-  syncPolicy:
-    automated:
-      prune: true
-
-# ---
-# apiVersion: argoproj.io/v1alpha1
-# kind: Application
-# metadata:
-#   name: wyze-bridge
-#   namespace: argocd
-# spec:
-#   project: default
-#   destination:
-#     namespace: wyze-bridge
-#     server: 'https://kubernetes.default.svc'
-#   source:
-#     path: wyze-bridge
-#     repoURL: 'https://github.com/waylonwalker/homelab-argo'
-#     targetRevision: HEAD
-#   syncPolicy:
-#     automated:
-#       prune: true
----
 
 ---
 
 ---
 
----
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: kanboard
-  namespace: argocd
-spec:
-  project: default
-  destination:
-    namespace: kanboard
-    server: 'https://kubernetes.default.svc'
-  source:
-    path: kanboard
-    repoURL: 'https://github.com/waylonwalker/homelab-argo'
-    targetRevision: HEAD
-  syncPolicy:
-    automated:
-      prune: true
 ---
 
 
