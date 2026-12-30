@@ -84,9 +84,9 @@ spec:
             # Disable the archive-based CronJob because no source archive is configured.
             enabled: false
             fetchImage:
-              tag: sha-50eac02
+              tag: sha-5409771
             builderImage:
-              tag: sha-50eac02
+              tag: sha-5409771
             fast: false
             successfulJobsHistoryLimit: 3
             failedJobsHistoryLimit: 3
