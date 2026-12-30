@@ -24,9 +24,12 @@ spec:
         app.kubernetes.io/name: filebrowser
     spec:
       containers:
-      - image: docker.io/filebrowser/filebrowser:v2.63.21
+      - image: ghcr.io/gtsteffaniak/filebrowser:2.1.0-stable
         imagePullPolicy: IfNotPresent
         name: filebrowser
+        env:
+        - name: FILEBROWSER_CONFIG
+          value: /quantum-config/config.yaml
         ports:
         - containerPort: 80
           protocol: TCP
@@ -49,6 +52,9 @@ spec:
           name: config
         - mountPath: /database
           name: database
+        - mountPath: /quantum-config
+          name: quantum-config
+          readOnly: true
       dnsPolicy: ClusterFirst
       nodeSelector:
         walkershare: 'true'
@@ -74,6 +80,36 @@ spec:
       - name: database
         persistentVolumeClaim:
           claimName: filebrowser-database
+      - name: quantum-config
+        configMap:
+          name: filebrowser-quantum-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: filebrowser-quantum-config
+  namespace: walkershare
+data:
+  config.yaml: |
+    http:
+      port: 80
+      listen: "0.0.0.0"
+      baseURL: ""
+      trustProxyHeaders: true
+    server:
+      cacheDir: /database/tmp
+      database:
+        path: /database/database.sqlite
+        migrateFrom: /database/filebrowser.db.old
+      sources:
+        - name: files
+          path: /srv
+          config:
+            defaultEnabled: true
+    auth:
+      methods:
+        password:
+          enabled: true
 ---
 apiVersion: v1
 kind: Service
