@@ -1,0 +1,41 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rustfs-data-migration-test
+  namespace: rustfs-pilot
+  labels:
+    app: rustfs-migration
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 3600
+  template:
+    metadata:
+      labels:
+        app: rustfs-migration
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        zfs-main-pool: "true"
+      containers:
+        - name: mirror-test-bucket
+          image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -ec
+          args:
+            - |
+              mc alias set source-minio \
+                http://minio.minio.svc.cluster.local:9000 \
+                "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" --api S3v4
+              mc alias set target-rustfs \
+                http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000 \
+                "$RUSTFS_ACCESS_KEY" "$RUSTFS_SECRET_KEY" --api S3v4
+              mc mb --ignore-existing target-rustfs/my-test-bucket
+              mc mirror --overwrite --retry --summary \
+                source-minio/my-test-bucket target-rustfs/my-test-bucket
+          envFrom:
+            - secretRef:
+                name: minio-source-credentials
+            - secretRef:
+                name: rustfs-pilot-credentials
