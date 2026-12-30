@@ -284,12 +284,12 @@ spec:
         spec:
           containers:
             - name: dropper-backup
-              image: registry.wayl.one/dropper:0.0.101
+              image: amazon/aws-cli:2.39.3
               command:
-                - "/bin/bash"
+                - "/bin/sh"
                 - "-c"
               args:
-                - uv tool run --from awscli aws s3 sync $DROPPER_STORAGE_DIR s3://dropper
+                - aws s3 sync "$DROPPER_STORAGE_DIR" "s3://$AWS_BUCKET_NAME" --only-show-errors
               env:
                 - name: AWS_ACCESS_KEY_ID
                   valueFrom:
