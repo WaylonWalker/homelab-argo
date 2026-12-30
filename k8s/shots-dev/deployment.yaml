@@ -90,7 +90,7 @@ metadata:
   name: shot-wayl-one
   namespace: shots-dev
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: shot-wayl-one
@@ -182,7 +182,7 @@ metadata:
   name: shot-wayl-one-worker
   namespace: shots-dev
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: shot-wayl-one-worker
@@ -302,6 +302,7 @@ metadata:
   namespace: shots-dev
 spec:
   schedule: "*/15 * * * *"
+  suspend: true
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 2
