@@ -1,0 +1,17 @@
+{
+  "Statement": [
+    {
+      "Action": [
+        "s3:*"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:s3:::models/*",
+        "arn:aws:s3:::models",
+        "arn:aws:s3:::models-dev",
+        "arn:aws:s3:::models-dev/*"
+      ]
+    }
+  ],
+  "Version": "2012-10-17"
+}

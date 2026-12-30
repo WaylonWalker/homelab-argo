@@ -1,0 +1,47 @@
+{
+  "Statement": [
+    {
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "shots-dev",
+            "shots-dev-dev"
+          ]
+        }
+      },
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:s3:::k8s-pages"
+      ]
+    },
+    {
+      "Action": [
+        "s3:GetBucketLocation"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:s3:::k8s-pages"
+      ]
+    },
+    {
+      "Action": [
+        "s3:DeleteObject",
+        "s3:GetObject",
+        "s3:ListMultipartUploadParts",
+        "s3:PutObject",
+        "s3:AbortMultipartUpload"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:s3:::shots-dev/*",
+        "arn:aws:s3:::k8s-pages/shots-dev-dev/*",
+        "arn:aws:s3:::k8s-pages/shots-dev/*",
+        "arn:aws:s3:::shots-dev-dev/*"
+      ]
+    }
+  ],
+  "Version": "2012-10-17"
+}

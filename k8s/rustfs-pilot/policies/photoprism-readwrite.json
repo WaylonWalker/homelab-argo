@@ -1,0 +1,34 @@
+{
+  "Statement": [
+    {
+      "Action": [
+        "s3:GetBucketLocation",
+        "s3:ListBucket",
+        "s3:ListMultipartUploadParts"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:s3:::k8s-pages"
+      ],
+      "Sid": "BucketLocation"
+    },
+    {
+      "Action": [
+        "s3:*"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:s3:::k8s-pages/photoprism-dev/*",
+        "arn:aws:s3:::k8s-pages/photoprism/*",
+        "arn:aws:s3:::photoprism",
+        "arn:aws:s3:::photoprism-dev",
+        "arn:aws:s3:::photoprism-dev/*",
+        "arn:aws:s3:::photoprism/*",
+        "arn:aws:s3:::k8s-pages/photoprism",
+        "arn:aws:s3:::k8s-pages/photoprism-dev"
+      ],
+      "Sid": "ObjectActions"
+    }
+  ],
+  "Version": "2012-10-17"
+}

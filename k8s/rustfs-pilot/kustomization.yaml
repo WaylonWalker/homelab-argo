@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: rustfs-pilot
+resources:
+  - deployment.yaml
+  - iam-bootstrap.yaml
+  - iam-credentials-sealed-secret.yaml
+  - migration-objects.yaml
+  - minio-source-sealed-secret.yaml
+  - networkpolicy.yaml
+  - sealed-secret.yaml
+configMapGenerator:
+  - name: rustfs-iam-policies
+    files:
+      - policies/aylawalker-readwrite.json
+      - policies/bucket-config-editor-anonymous.json
+      - policies/bucket-k8s-pages-anonymous.json
+      - policies/bucket-mypages-anonymous.json
+      - policies/bucket-shots2-anonymous.json
+      - policies/dropper-readwrite.json
+      - policies/longhorn-system-readwrite.json
+      - policies/models-backup.json
+      - policies/photoprism-readwrite.json
+      - policies/postiz-readwrite.json
+      - policies/redis-readwrite.json
+      - policies/shot-readwrite.json
+      - policies/shots-dev-readwrite.json
+      - policies/waylonwalker-com-readwrite.json
+generatorOptions:
+  disableNameSuffixHash: true

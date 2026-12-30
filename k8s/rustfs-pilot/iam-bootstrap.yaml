@@ -1,0 +1,177 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rustfs-iam-bootstrap
+  namespace: rustfs-pilot
+  labels:
+    app: rustfs-migration
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 86400
+  template:
+    metadata:
+      labels:
+        app: rustfs-migration
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+        - name: bootstrap-iam
+          image: docker.io/rustfs/rc:v0.1.40@sha256:2efea3a709947d58b6d501aa62272dad09970de8225664875e7b3f733d558f43
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -ec
+          args:
+            - |
+              endpoint=http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000
+              rc alias set target-rustfs "$endpoint" \
+                "$RUSTFS_ACCESS_KEY" "$RUSTFS_SECRET_KEY" --json -q >/dev/null
+              rc admin policy ls target-rustfs --json >/dev/null
+
+              ensure_policy() {
+                policy="$1"
+                if rc admin policy info target-rustfs "$policy" --json >/dev/null 2>&1; then
+                  echo "Policy already exists: $policy"
+                  return
+                fi
+                rc admin policy create target-rustfs "$policy" \
+                  "/etc/rustfs/policies/$policy.json" --json -q >/dev/null
+                echo "Created policy: $policy"
+              }
+
+              ensure_user() {
+                user="$1"
+                secret_env="$2"
+                if rc admin user info target-rustfs "$user" --json >/dev/null 2>&1; then
+                  echo "User already exists: $user"
+                  return
+                fi
+                rc admin user add target-rustfs "$user" \
+                  --secret-from-env "$secret_env" --json -q >/dev/null
+                echo "Created user: $user"
+              }
+
+              ensure_service_account() {
+                access_key="$1"
+                secret_env="$2"
+                parent="$3"
+                if rc admin service-account info target-rustfs "$access_key" \
+                  --json >/dev/null 2>&1; then
+                  echo "Service account already exists: $access_key"
+                  return
+                fi
+                rc admin service-account create target-rustfs "$access_key" \
+                  --secret-from-env "$secret_env" --user "$parent" \
+                  --description "Migrated from MinIO" --json -q >/dev/null
+                echo "Created service account for: $parent"
+              }
+
+              for policy in \
+                aylawalker-readwrite dropper-readwrite longhorn-system-readwrite \
+                models-backup photoprism-readwrite postiz-readwrite \
+                redis-readwrite shot-readwrite shots-dev-readwrite \
+                waylonwalker-com-readwrite; do
+                ensure_policy "$policy"
+              done
+
+              ensure_user aylawalker parent_aylawalker_secret
+              ensure_user dropper parent_dropper_secret
+              ensure_user longhorn-system parent_longhorn_system_secret
+              ensure_user photoprism parent_photoprism_secret
+              ensure_user postiz parent_postiz_secret
+              ensure_user redis parent_redis_secret
+              ensure_user shot parent_shot_secret
+              ensure_user shots-dev parent_shots_dev_secret
+              ensure_user waylonwalker-com parent_waylonwalker_com_secret
+              ensure_user modelsbkc73df8ef30f28228 app_models_secret
+
+              for binding in \
+                aylawalker-readwrite:aylawalker \
+                dropper-readwrite:dropper \
+                longhorn-system-readwrite:longhorn-system \
+                photoprism-readwrite:photoprism \
+                postiz-readwrite:postiz \
+                redis-readwrite:redis \
+                shot-readwrite:shot \
+                shots-dev-readwrite:shots-dev \
+                waylonwalker-com-readwrite:waylonwalker-com \
+                models-backup:modelsbkc73df8ef30f28228; do
+                policy=${binding%%:*}
+                user=${binding#*:}
+                rc admin policy attach target-rustfs "$policy" \
+                  --user "$user" --json -q >/dev/null
+              done
+
+              ensure_service_account XWNTT3TBBX776RRU3M4A \
+                app_aylawalker_secret aylawalker
+              ensure_service_account Z0HEA36RX498L2SPSWCE \
+                app_dropper_secret dropper
+              ensure_service_account NVTFMDW2XNGN51CYCIOS \
+                app_longhorn_system_secret longhorn-system
+              ensure_service_account CFA2S5LG4FV3H3TQ2F2A \
+                app_photoprism_secret photoprism
+              ensure_service_account KIE9HMB46KD5DED7KZXC \
+                app_postiz_secret postiz
+              ensure_service_account F1RQK4LPEMP8CIFXAGVW \
+                app_redis_secret redis
+              ensure_service_account 2GZ6F7J2O2D7KNUXN62C \
+                app_shot_secret shot
+              ensure_service_account IILZDIJEX5FCG11K84TB \
+                app_shots_dev_secret shots-dev
+              ensure_service_account WSYR94YZ9WFPZI6IEWSM \
+                app_waylonwalker_com_secret waylonwalker-com
+
+              for bucket in config-editor k8s-pages mypages shots2; do
+                rc bucket anonymous set-json \
+                  "/etc/rustfs/policies/bucket-$bucket-anonymous.json" \
+                  "target-rustfs/$bucket" --json -q >/dev/null
+                echo "Applied public-read policy: $bucket"
+              done
+
+              echo "Waiting for the migrated shots bucket to appear before credential checks"
+              until rc bucket list target-rustfs/shots --json >/dev/null 2>&1; do
+                sleep 30
+              done
+              rc alias set shots-policy-probe "$endpoint" \
+                2GZ6F7J2O2D7KNUXN62C "$app_shot_secret" --json -q >/dev/null
+              rc bucket list shots-policy-probe/shots --json >/dev/null
+              if rc bucket list shots-policy-probe/dropper --json >/dev/null 2>&1; then
+                echo "The shots credential unexpectedly accessed dropper" >&2
+                exit 1
+              fi
+              echo "Verified the shots credential can access shots and is denied dropper"
+          env:
+            - name: HOME
+              value: /tmp
+          envFrom:
+            - secretRef:
+                name: rustfs-pilot-credentials
+            - secretRef:
+                name: rustfs-iam-credentials
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsGroup: 101
+            runAsNonRoot: true
+            runAsUser: 100
+          volumeMounts:
+            - name: policies
+              mountPath: /etc/rustfs/policies
+              readOnly: true
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: policies
+          configMap:
+            name: rustfs-iam-policies

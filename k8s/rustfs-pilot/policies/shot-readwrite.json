@@ -1,0 +1,34 @@
+{
+  "Statement": [
+    {
+      "Action": [
+        "s3:GetBucketLocation",
+        "s3:ListBucket",
+        "s3:ListMultipartUploadParts"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:s3:::k8s-pages"
+      ],
+      "Sid": "BucketLocation"
+    },
+    {
+      "Action": [
+        "s3:*"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:s3:::k8s-pages/shots-dev",
+        "arn:aws:s3:::k8s-pages/shots-dev/*",
+        "arn:aws:s3:::k8s-pages/shots/*",
+        "arn:aws:s3:::shots",
+        "arn:aws:s3:::shots-dev",
+        "arn:aws:s3:::shots-dev/*",
+        "arn:aws:s3:::shots/*",
+        "arn:aws:s3:::k8s-pages/shots"
+      ],
+      "Sid": "ObjectActions"
+    }
+  ],
+  "Version": "2012-10-17"
+}
