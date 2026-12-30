@@ -5,6 +5,7 @@ resources:
   - deployment.yaml
   - iam-bootstrap.yaml
   - iam-credentials-sealed-secret.yaml
+  - migration-cnpg-sync.yaml
   - migration-objects.yaml
   - minio-source-sealed-secret.yaml
   - networkpolicy.yaml

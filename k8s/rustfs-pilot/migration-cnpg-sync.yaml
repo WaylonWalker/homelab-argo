@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rustfs-cnpg-backup-sync
+  namespace: rustfs-pilot
+  labels:
+    app: rustfs-migration
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 3600
+  template:
+    metadata:
+      labels:
+        app: rustfs-migration
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        zfs-main-pool: "true"
+      containers:
+        - name: sync-cnpg-backup-buckets
+          image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -ec
+          args:
+            - |
+              mc alias set source-minio \
+                http://minio.minio.svc.cluster.local:9000 \
+                "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" --api S3v4
+              mc alias set target-rustfs \
+                http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000 \
+                "$RUSTFS_ACCESS_KEY" "$RUSTFS_SECRET_KEY" --api S3v4
+              for bucket in models models-dev; do
+                echo "Final syncing $bucket before CNPG backup cutover"
+                mc mirror --overwrite --retry --summary \
+                  "source-minio/$bucket" "target-rustfs/$bucket"
+              done
+          envFrom:
+            - secretRef:
+                name: minio-source-credentials
+            - secretRef:
+                name: rustfs-pilot-credentials
