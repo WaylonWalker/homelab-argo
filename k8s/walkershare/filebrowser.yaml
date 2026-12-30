@@ -22,6 +22,8 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: filebrowser
+      annotations:
+        filebrowser-quantum-config-revision: "2.1.1-final"
     spec:
       containers:
       - image: ghcr.io/gtsteffaniak/filebrowser:2.1.1-stable
