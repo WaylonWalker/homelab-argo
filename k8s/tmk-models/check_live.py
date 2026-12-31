@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 HOST = "https://models.ticklemykeys.com"
-ROOT_DOCUMENT_SHA = {"670842148a1dc38a1b91d4745c0617c4bf695db0": "cac4153ee20d723a6e083248d409ef0dd84986fa9b2e5e1ddca1eb09d29995be", "9e0840a2fe14521b477f12525034ffd04d0a9021": "cac4153ee20d723a6e083248d409ef0dd84986fa9b2e5e1ddca1eb09d29995be"}
+ROOT_DOCUMENT_SHA = {"670842148a1dc38a1b91d4745c0617c4bf695db0": "cac4153ee20d723a6e083248d409ef0dd84986fa9b2e5e1ddca1eb09d29995be", "9e0840a2fe14521b477f12525034ffd04d0a9021": "cac4153ee20d723a6e083248d409ef0dd84986fa9b2e5e1ddca1eb09d29995be", "c88675a6e4d935478c9cac63cddc3b720043a7db": "cac4153ee20d723a6e083248d409ef0dd84986fa9b2e5e1ddca1eb09d29995be"}
 ASSETS = {
     "/": "frontend/index.html",
     "/app.js": "frontend/app.js",
