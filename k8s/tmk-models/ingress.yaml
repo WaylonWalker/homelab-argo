@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tmk-models
+  annotations:
+    # Avoid any DNS writes; separately verify the existing wildcard/tunnel edge.
+    external-dns.kubernetes.io/controller: tmk-manual-cutover
+    external-dns.alpha.kubernetes.io/controller: tmk-manual-cutover
+    traefik.ingress.kubernetes.io/router.priority: "200"
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: tmk-models-tmk-models-public@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: models.ticklemykeys.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: tmk-models
+                port:
+                  name: http

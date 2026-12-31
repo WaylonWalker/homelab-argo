@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tmk-models-isolation
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: tmk-models
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: TCP
+          port: 8080
+  # No server-side external download, farm, printer or payment calls in this MVP.
+  egress: []
