@@ -16,6 +16,8 @@ spec:
       labels:
         app: rustfs-longhorn-backup-migration
     spec:
+      nodeSelector:
+        zfs-main-pool: "true"
       restartPolicy: Never
       containers:
         - name: sync-longhorn-backups
@@ -57,7 +59,7 @@ spec:
                 name: rustfs-longhorn-backup-migration-secret
           resources:
             requests:
-              cpu: 100m
+              cpu: 10m
               memory: 256Mi
             limits:
               cpu: "2"
