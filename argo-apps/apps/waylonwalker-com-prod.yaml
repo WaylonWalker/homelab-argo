@@ -195,7 +195,8 @@ spec:
                   value: https://waylonwalker.com/api/search
               resources:
                 requests:
-                  cpu: 50m
+                  # The editor has no CPU limit and can burst while active; keep its idle scheduling reservation small.
+                  cpu: 10m
               ingress:
                 host: edit.waylonwalker.com
                 ingressClassName: traefik
