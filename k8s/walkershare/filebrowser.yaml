@@ -57,6 +57,8 @@ spec:
         - mountPath: /quantum-config
           name: quantum-config
           readOnly: true
+        - mountPath: /cache
+          name: cache
       dnsPolicy: ClusterFirst
       nodeSelector:
         walkershare: 'true'
@@ -85,6 +87,9 @@ spec:
       - name: quantum-config
         configMap:
           name: filebrowser-quantum-config
+      - name: cache
+        emptyDir:
+          sizeLimit: 20Gi
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -98,7 +103,7 @@ data:
       listen: "0.0.0.0"
       baseURL: ""
     server:
-      cacheDir: /database/tmp
+      cacheDir: /cache
       database:
         path: /database/database.sqlite
       sources:
