@@ -2,7 +2,7 @@
 
 Only merge a reviewed release with its immutable source commit and all
 exact file hashes pinned. The current manifest and mount are pinned to
-source commit `d968850d4cd356febdabd970ce86efbd48ee5815`.
+source commit `7e02470c0ef0f3fa48154a1c1f73a618a84ecfb5`.
 
 The private source repo remains the existing Tickle My Keys website repository.
 The new, one-shot `tmk-models-source` Argo app runs in the existing
@@ -22,46 +22,112 @@ are allowed. New slicing jobs are limited to the application's checked
 diagnostic fixture; real Orca and arbitrary uploads require separate design
 and approval. The temporary runtime storage is bounded.
 
-## Release sequence
+## Repeatable release sequence
 
-1. From the **exact reviewed source commit**, generate SHA256 for its explicitly
-   allowlisted regular Git blobs under the correct source prefix, populate
-   `k8s/tmk-models-source/release.json` and name the Job
-   `tmk-models-stage-<first12commit>`. Pin the same full commit and bytewise
-   manifest SHA256 in the Deployment, and use the corresponding full commit
-   path in the hostPath. The commit must already be reachable in the private
-   website Git repository. The release manifest is the exact file bytes.
-2. Run `python3 k8s/tmk-models-source/test_publish.py`, parse YAML, and render
-   both overlays with Kustomize. Check image/runtime compatibility. Commit
-   only the source staging Application/overlay to main first. Wait for Argo
-   and inspect the completed Job's single `STAGED commit=… manifest_sha256=…`
-   line. The script rejects missing/mismatched digests, unexpected files,
-   symlinks, and an unverified commit. It atomically renames a verified bundle;
-   it never silently overwrites a previous release.
-3. Merge the separately reviewed runtime Application/overlay. If access to
-   the staging Job is unavailable, the runtime fails closed while the exact
-   commit directory is absent or invalid: the hostPath is Directory (not
-   DirectoryOrCreate), the startup verifier checks the exact manifest and
-   every file before starting Python, and the Service has no ready endpoint
-   until the readiness probe passes. The new exact hostname may return
-   unavailable until then. Wait for rollout; confirm startup/readiness
-   probes, service, mounted source and persisted cache.
-4. Test origin host routing and `/healthz`, `/readyz`, UI, and read-only
-   catalogue/diagnostic endpoints. Public `models.ticklemykeys.com` was seen
-   redirecting to apex via the existing wildcard on Dec 31. The exact
-   priority-200 Ingress is opt-out from ExternalDNS and requires **no new DNS
-   changes** if the already-working wildcard/tunnel continues to serve it.
-   Verify the real HTTPS edge URL after rollout. If no route exists, do not
-   modify apex, wildcard or unrelated DNS records; report the narrow blocker.
+The source staging and runtime promotion are intentionally **two separate
+reviewed commits**. Never selectively sync individual runtime resources:
+[Argo CD PreSync hooks are skipped during selective sync](https://argo-cd.readthedocs.io/en/latest/user-guide/sync-waves/).
 
-The source Job uses the already-running site builder image tag. Exact Python
-version and lifecycle behavior must be confirmed via the staged Job logs /
-runtime readiness; a local synthetic test does not prove a cluster rollout.
+1. From a checkout of the public GitOps repository based on fetched main,
+   pin a new source commit with:
 
-## Rollback
+   ```sh
+   python3 k8s/tmk-models-source/pin_release.py stage SOURCE_COMMIT      --source-repo /path/to/private/website
+   ```
 
-Revert the exact runtime GitOps commit / restore previously verified full
-commit, manifest and bundle path. A source staging failure is not a reason to
-modify live routes. Keep immutable old source bundles for rollback. Do not
-delete the retained cache PVC or the primary site data. Since no DNS records
-are changed, removing only the Models route restores wildcard behavior.
+   The committed explicit `k8s/tmk-models-source/allowlist.json` lists
+   the reviewed runtime files. For approved editorial additions, only add
+   exact approved paths (e.g. `backend/editorial/receipt.json` and each
+   individual `backend/editorial/filename.webp`) in the stage PR. Missing
+   or extra manifest paths, arbitrary paths, symlinks and unapproved files
+   are rejected; previous immutable staged bundles are not altered.
+   This reads exact Git objects at the full commit, rejects symlink/submodule
+   blobs, and hashes the approved runtime allowlist. If the agent only has
+   an independently verified runtime directory, use
+   `--verified-runtime-dir DIR --upstream-blob-proof PROOF.json`, where
+   the proof is the exact trusted remote readback, with fields `commit`
+   and `blobs` mapping each relative file path to its Git blob SHA1.
+   Only the source-stage Job and release manifest change. Run
+   `python3 k8s/tmk-models-source/test_publish.py` and
+   `python3 k8s/tmk-models/test_release.py`, render both overlays, review
+   the stage-only diff, then merge. The source Job retains the previous
+   immutable NAS release and atomically creates the new one. The running
+   app, service, ingress and persistent cache remain untouched.
+
+2. If cluster logs are accessible, verify the Job's exact
+   `STAGED commit=… manifest_sha256=…` receipt. Fetch latest main into a new
+   promotion branch. Promote the reviewed stage manifest explicitly:
+
+   ```sh
+   git fetch origin main
+   python3 k8s/tmk-models-source/pin_release.py promote      --manifest-sha256 REVIEWED_MANIFEST_SHA256      --current-commit CURRENT_LIVE_SOURCE_COMMIT
+   ```
+
+   Promotion refuses a mismatch or a stage Job/manifest not merged in
+   fetched `origin/main`. Only Deployment and PreSync Job pins change.
+   The release gates do not infer a stage receipt from a successful Git
+   merge. The separate source stage must be independently verified by the
+   runtime hook before the actual Deployment is applied. Review and merge
+   the runtime promotion as a separate commit.
+
+3. Argo applies a dedicated deny-all preflight NetworkPolicy (PreSync wave
+   -1), then a nonroot PreSync Job (wave 0) in the Models namespace.
+   The Job mounts the exact staged directory using read-only
+   `hostPath: Directory`, never creates it, and checks the same source
+   verifier prefix as the Deployment. It starts the reviewed server
+   bound only to loopback and exercises health/readiness, diagnostic-only
+   catalogue and profile, and asset byte hashes. For explicit approved
+   editorial WebP files, the catalogue must list exactly the approved
+   digests and same-origin artifact URLs; each response must match its
+   staged image/webp MIME, byte length and SHA256. The Job has fresh bounded
+   emptyDir state, no credentials/token, no production PVC, no service
+   labels, no ingress and no egress. Bounded deadline and retry prevent
+   a never-staged candidate from hanging indefinitely. On a failed/missing
+   stage, the PreSync failure prevents application of new runtime manifests;
+   the old release remains serving with the old cache. On success, the
+   PreSync log records `PREFLIGHT_OK commit=… manifest_sha256=…`.
+   The normal Recreate Deployment then starts the exact new release.
+   This preserves the single SQLite writer, but involves a short service
+   interruption during actual replacement. The hook is a preflight gate,
+   not an atomic zero-downtime guarantee or a test of live DB migrations.
+
+4. Verify actual HTTPS edge identity from the known expected manifest:
+
+   ```sh
+   python3 k8s/tmk-models/check_live.py k8s/tmk-models-source/release.json
+   ```
+
+   Future backend releases should include the public (already GitOps)
+   verified manifest SHA256 as `manifest_sha256` in existing
+   `/readyz` JSON. No new public route or private information is necessary.
+   The checker requires both this actual backend identity and matching
+   HTML/assets before claiming exact live release. The original deployment
+   lacks the identity field: asset matches are labelled PARTIAL (exit 2),
+   not proof of a backend-only update. HTTP failure/digest mismatch exits
+   1. Actual 200 readiness is necessary, not sufficient for exact release
+   identity. Existing wildcard and exact host behaviour requires no DNS
+   changes.
+
+## Rollback and cache safety
+
+If preflight fails, keep the old live release and inspect the isolated
+Job logs if available. Fix/stage a new immutable candidate; don't modify
+or delete the live service or cache. Argo retries bounded transient
+failures; if another sync is necessary, make a reviewed source-stage
+or runtime-only Git commit to trigger automated sync. Do not selectively
+sync the Deployment because it bypasses the guard.
+
+If a promoted candidate fails after Recreate, revert only its **runtime**
+promotion commit, retaining the separate source-stage commit and both
+immutable release directories. The previous pinned Deployment and hook
+are restored from Git. The production Longhorn PVC is retained and never
+mounted by the PreSync Job. This makes rollback safe for unchanged and
+backward-compatible SQLite schemas; destructive or incompatible
+migrations require a separately reviewed backup/migration/rollback plan
+before promotion. Preflight on an empty state cannot prove migration of
+existing production data. A new release with schema changes must not
+silently mutate the old cache.
+
+Never delete the source bundle directories or data PVC as part of a
+normal promotion/rollback. Don't use the unrelated main TMK site or the
+private 3D library as cache storage.
