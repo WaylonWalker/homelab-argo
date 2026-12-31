@@ -1,0 +1,23 @@
+[
+  "backend/catalog-preview.json",
+  "backend/editorial/blank-caps-saddle-photo.webp",
+  "backend/editorial/calibration-seat-taper.webp",
+  "backend/editorial/joined42-segmented.webp",
+  "backend/editorial/joined54-five-plate.webp",
+  "backend/editorial/macro15-m4-station.webp",
+  "backend/editorial/receipt.json",
+  "backend/editorial/split42-lower-cuts.webp",
+  "backend/editorial/wide36-exploded.webp",
+  "backend/server.py",
+  "frontend/42block-top-squooshed.webp",
+  "frontend/app.js",
+  "frontend/fraunces-OFL.txt",
+  "frontend/index.html",
+  "frontend/jost-OFL.txt",
+  "frontend/styles.css",
+  "frontend/tmk-mark.png",
+  "frontend/workshop-display-black.woff",
+  "frontend/workshop-display.woff",
+  "frontend/workshop-fonts.css",
+  "frontend/workshop-grain.svg"
+]
