@@ -248,7 +248,13 @@ class ReleaseTests(unittest.TestCase):
         old_state=self.root/"old-live-cache";old_state.mkdir()
         sentinel=old_state/"keep.sqlite";sentinel.write_bytes(b"old live state must remain")
         runtime=self.root/"runtime";runtime.mkdir()
-        bundle=publish.publish(self.raw,self.files,runtime)
+        # Legacy synthetic fixture is deliberately not the new document contract.
+        # The new contract is exercised separately using the exact actual runtime.
+        files={k:v for k,v in self.files.items() if not k.startswith("backend/revision-renders/")}
+        with patch.object(publish,"ALLOWED",set(files)), patch.object(pin,"ALLOWED",set(files)):
+            self.raw=pin.manifest(self.next_commit,files)
+            self.digest=hashlib.sha256(self.raw).hexdigest()
+            bundle=publish.publish(self.raw,files,runtime)
         c=template(obj(HERE/"preflight.yaml"))["containers"][0]
         with socket.socket() as sock:
             sock.bind(("127.0.0.1",0));port=sock.getsockname()[1]

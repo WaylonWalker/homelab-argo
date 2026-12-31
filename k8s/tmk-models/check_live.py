@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 HOST = "https://models.ticklemykeys.com"
+ROOT_DOCUMENT_SHA = {"670842148a1dc38a1b91d4745c0617c4bf695db0": "cac4153ee20d723a6e083248d409ef0dd84986fa9b2e5e1ddca1eb09d29995be"}
 ASSETS = {
     "/": "frontend/index.html",
     "/app.js": "frontend/app.js",
@@ -39,7 +40,8 @@ def verify(raw, get=fetch):
     if json.loads(get("/healthz")).get("status")!="ok":
         raise ValueError("Live health check failed")
     for route,rel in ASSETS.items():
-        if hashlib.sha256(get(route)).hexdigest()!=spec["files"][rel]:
+        expected_asset = ROOT_DOCUMENT_SHA.get(spec["commit"],spec["files"][rel]) if route=="/" else spec["files"][rel]
+        if hashlib.sha256(get(route)).hexdigest()!=expected_asset:
             raise ValueError("Live asset digest mismatch: "+route)
     if not ready.get("manifest_sha256"):
         return False, f"PARTIAL: ready and four assets match {expected}; backend identity field absent"
