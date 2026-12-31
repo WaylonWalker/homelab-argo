@@ -202,6 +202,8 @@ class ReleaseTests(unittest.TestCase):
 
     def test_live_verifier_requires_actual_backend_identity(self):
         data={route:self.files[rel] for route,rel in check_live.ASSETS.items()}
+        if "frontend/preview3d.mjs" in self.files:
+            data["/preview3d.mjs"]=self.files["frontend/preview3d.mjs"]
         data["/healthz"]=b'{"status":"ok"}'
         data["/readyz"]=json.dumps({"status":"ready","manifest_sha256":self.digest}).encode()
         self.assertTrue(check_live.verify(self.raw,data.__getitem__)[0])
@@ -214,6 +216,34 @@ class ReleaseTests(unittest.TestCase):
         data["/app.js"]=b"old bytes"
         with self.assertRaisesRegex(ValueError,"asset digest mismatch"):
             check_live.verify(self.raw,data.__getitem__)
+
+    def test_glb_response_contract(self):
+        # Tiny structural fixture; no real model bytes or CAD needed.
+        import struct
+        command=template(obj(HERE/"preflight.yaml"))["containers"][0]["command"][2]
+        tree=ast.parse(command)
+        f=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="verify_glb_payload")
+        ns={"hashlib":hashlib,"json":json}
+        exec(compile(ast.Module(body=[f],type_ignores=[]),"<glb-preflight>","exec"),ns)
+        def fixture_bytes(external=False):
+            a={"count":3,"componentType":5126,"type":"VEC3","min":[0,0,0],"max":[1,1,1]}
+            doc={"accessors":[a],"buffers":[{"byteLength":36,**({"uri":"unexpected"} if external else {})}]}
+            raw=json.dumps(doc).encode();raw+=b" "*((-len(raw))%4)
+            positions=struct.pack("<9f",0,0,0,1,0,0,0,1,1)
+            return struct.pack("<4sII",b"glTF",2,28+len(raw)+len(positions))+struct.pack("<I4s",len(raw),b"JSON")+raw+struct.pack("<I4s",len(positions),b"BIN\x00")+positions
+        b=fixture_bytes()
+        row={"size_bytes":len(b),"sha256":hashlib.sha256(b).hexdigest(),"triangles":1,"bounds_m":[[0,0,0],[1,1,1]]}
+        ns["response_bytes"]=lambda *args:(b,"model/gltf-binary")
+        ns["verify_glb_payload"](row,"/exact")
+        for badrow in ({**row,"sha256":"0"*64},{**row,"bounds_m":[[0,0,0],[2,2,2]]}):
+            with self.assertRaises(RuntimeError):
+                ns["verify_glb_payload"](badrow,"/exact")
+        ns["response_bytes"]=lambda *args:(b,"application/octet-stream")
+        with self.assertRaises(RuntimeError):
+            ns["verify_glb_payload"](row,"/exact")
+        ext=fixture_bytes(True); ns["response_bytes"]=lambda *args:(ext,"model/gltf-binary")
+        with self.assertRaises(RuntimeError):
+            ns["verify_glb_payload"]({**row,"size_bytes":len(ext),"sha256":hashlib.sha256(ext).hexdigest()},"/exact")
 
     def test_hook_contract(self):
         pre=obj(HERE/"preflight.yaml")
@@ -250,7 +280,7 @@ class ReleaseTests(unittest.TestCase):
         runtime=self.root/"runtime";runtime.mkdir()
         # Legacy synthetic fixture is deliberately not the new document contract.
         # The new contract is exercised separately using the exact actual runtime.
-        files={k:v for k,v in self.files.items() if not k.startswith("backend/revision-renders/")}
+        files={k:v for k,v in self.files.items() if not k.startswith(("backend/revision-renders/","backend/native-previews/","backend/diagnostic-preview/"))}
         with patch.object(publish,"ALLOWED",set(files)), patch.object(pin,"ALLOWED",set(files)):
             self.raw=pin.manifest(self.next_commit,files)
             self.digest=hashlib.sha256(self.raw).hexdigest()

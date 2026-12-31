@@ -2,7 +2,7 @@
 
 Only merge a reviewed release with its immutable source commit and all
 exact file hashes pinned. The current manifest and mount are pinned to
-source commit `c88675a6e4d935478c9cac63cddc3b720043a7db`.
+source commit `5e833b15385e3718264eb9cb92cb834ca9668bc7`.
 
 The private source repo remains the existing Tickle My Keys website repository.
 The new, one-shot `tmk-models-source` Argo app runs in the existing
@@ -79,7 +79,7 @@ reviewed commits**. Never selectively sync individual runtime resources:
    catalogue and profile, and asset byte hashes. For explicit approved
    editorial WebP files, the catalogue must list exactly the approved
    digests and same-origin artifact URLs; each response must match its
-   staged image/webp MIME, byte length and SHA256. The document-route release separately verifies the exact twelve approved revision image bindings, empty historical artifacts, no real release/geometry, served root metadata projection, canonical family/part routes and a genuine 404. The live checker pins the independently computed served root SHA for this exact source (not the static shell hash). The Job has fresh bounded
+   staged image/webp MIME, byte length and SHA256. The document-route release separately verifies the exact twelve approved revision image bindings, empty historical artifacts, no real release/geometry, served exact SSR root, canonical family/part bodies, canonical 174-URL sitemap, and genuine 404s. The owner-approved native preview set is exactly four digest-bound real GLBs with current revision HOLD, no raw CAD or print geometry; synthetic diagnostic GLB remains separately pinned. PreSync checks exact served MIME, bytes, triangle metadata and bounds, historical absence, and same-origin preview module bytes. The live checker pins the independently computed served root SHA for this exact source (not the static shell hash). The Job has fresh bounded
    emptyDir state, no credentials/token, no production PVC, no service
    labels, no ingress and no egress. Bounded deadline and retry prevent
    a never-staged candidate from hanging indefinitely. On a failed/missing

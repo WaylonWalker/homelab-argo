@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 HOST = "https://models.ticklemykeys.com"
-ROOT_DOCUMENT_SHA = {"670842148a1dc38a1b91d4745c0617c4bf695db0": "cac4153ee20d723a6e083248d409ef0dd84986fa9b2e5e1ddca1eb09d29995be", "9e0840a2fe14521b477f12525034ffd04d0a9021": "cac4153ee20d723a6e083248d409ef0dd84986fa9b2e5e1ddca1eb09d29995be", "c88675a6e4d935478c9cac63cddc3b720043a7db": "cac4153ee20d723a6e083248d409ef0dd84986fa9b2e5e1ddca1eb09d29995be"}
+ROOT_DOCUMENT_SHA = {"670842148a1dc38a1b91d4745c0617c4bf695db0": "cac4153ee20d723a6e083248d409ef0dd84986fa9b2e5e1ddca1eb09d29995be", "9e0840a2fe14521b477f12525034ffd04d0a9021": "cac4153ee20d723a6e083248d409ef0dd84986fa9b2e5e1ddca1eb09d29995be", "c88675a6e4d935478c9cac63cddc3b720043a7db": "cac4153ee20d723a6e083248d409ef0dd84986fa9b2e5e1ddca1eb09d29995be", "4ebebd51a4ea5e0d379cac8fe16937982cd76a7b": "f71de4bb7bb0cc10a56af0123a5f20c54c2c3156a35837c983b4104f25ef1bd7", "5e833b15385e3718264eb9cb92cb834ca9668bc7": "f71de4bb7bb0cc10a56af0123a5f20c54c2c3156a35837c983b4104f25ef1bd7"}
 ASSETS = {
     "/": "frontend/index.html",
     "/app.js": "frontend/app.js",
@@ -39,12 +39,15 @@ def verify(raw, get=fetch):
         raise ValueError("Live backend reports a different release")
     if json.loads(get("/healthz")).get("status")!="ok":
         raise ValueError("Live health check failed")
-    for route,rel in ASSETS.items():
+    assets=dict(ASSETS)
+    if "frontend/preview3d.mjs" in spec["files"]:
+        assets["/preview3d.mjs"]="frontend/preview3d.mjs"
+    for route,rel in assets.items():
         expected_asset = ROOT_DOCUMENT_SHA.get(spec["commit"],spec["files"][rel]) if route=="/" else spec["files"][rel]
         if hashlib.sha256(get(route)).hexdigest()!=expected_asset:
             raise ValueError("Live asset digest mismatch: "+route)
     if not ready.get("manifest_sha256"):
-        return False, f"PARTIAL: ready and four assets match {expected}; backend identity field absent"
+        return False, f"PARTIAL: ready and reviewed assets match {expected}; backend identity field absent"
     return True, f"LIVE_RELEASE_OK commit={spec['commit']} manifest_sha256={expected}"
 
 def main():
