@@ -1,0 +1,200 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rustfs-longhorn-backup
+  labels:
+    app.kubernetes.io/name: rustfs-longhorn-backup
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: rustfs-longhorn-backup-data
+spec:
+  capacity:
+    storage: 1Ti
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  hostPath:
+    path: /mnt/main/rustfs-longhorn-backup
+    type: DirectoryOrCreate
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - falcon3
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rustfs-longhorn-backup-data
+  namespace: rustfs-longhorn-backup
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  volumeName: rustfs-longhorn-backup-data
+  resources:
+    requests:
+      storage: 1Ti
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rustfs-longhorn-backup
+  namespace: rustfs-longhorn-backup
+  labels:
+    app: rustfs-longhorn-backup
+spec:
+  type: ClusterIP
+  selector:
+    app: rustfs-longhorn-backup
+  ports:
+    - name: s3
+      port: 9000
+      targetPort: s3
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rustfs-longhorn-backup
+  namespace: rustfs-longhorn-backup
+  labels:
+    app: rustfs-longhorn-backup
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rustfs-longhorn-backup
+  template:
+    metadata:
+      labels:
+        app: rustfs-longhorn-backup
+      annotations:
+        diun.enable: "true"
+    spec:
+      nodeSelector:
+        zfs-main-pool: "true"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      terminationGracePeriodSeconds: 60
+      initContainers:
+        - name: initialize-storage-permissions
+          image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-ec"]
+          args:
+            - chown 10001:10001 /data
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+            runAsNonRoot: false
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      containers:
+        - name: rustfs
+          image: rustfs/rustfs:1.0.7
+          imagePullPolicy: IfNotPresent
+          args:
+            - /data
+          env:
+            - name: RUSTFS_ADDRESS
+              value: 0.0.0.0:9000
+            - name: RUSTFS_CONSOLE_ENABLE
+              value: "false"
+          envFrom:
+            - secretRef:
+                name: rustfs-longhorn-backup-root
+          ports:
+            - name: s3
+              containerPort: 9000
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /health
+              port: s3
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: s3
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: s3
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: data
+              mountPath: /data
+        - name: create-longhorn-bucket
+          image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              until mc alias set local http://127.0.0.1:9000 \
+                "$RUSTFS_ACCESS_KEY" "$RUSTFS_SECRET_KEY" --api S3v4 \
+                >/dev/null 2>&1 && \
+                mc mb --ignore-existing local/longhorn-system >/dev/null 2>&1; do
+                sleep 5
+              done
+              while sleep 60; do
+                until mc mb --ignore-existing local/longhorn-system >/dev/null 2>&1; do
+                  sleep 5
+                done
+              done
+          envFrom:
+            - secretRef:
+                name: rustfs-longhorn-backup-root
+          env:
+            - name: HOME
+              value: /tmp
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - mc ls local/longhorn-system >/dev/null 2>&1
+            periodSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: rustfs-longhorn-backup-data

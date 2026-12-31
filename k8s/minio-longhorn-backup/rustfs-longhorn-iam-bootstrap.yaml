@@ -1,0 +1,125 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rustfs-longhorn-iam-bootstrap-v1
+  namespace: rustfs-longhorn-backup
+  labels:
+    app: rustfs-longhorn-iam-bootstrap
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        app: rustfs-longhorn-iam-bootstrap
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+        - name: bootstrap-iam
+          image: docker.io/rustfs/rc:v0.1.40@sha256:2efea3a709947d58b6d501aa62272dad09970de8225664875e7b3f733d558f43
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              endpoint=http://rustfs-longhorn-backup.rustfs-longhorn-backup.svc.cluster.local:9000
+              attempt=1
+              until rc alias set target-rustfs "$endpoint" \
+                "$RUSTFS_ACCESS_KEY" "$RUSTFS_SECRET_KEY" --json -q \
+                >/dev/null 2>&1; do
+                if [ "$attempt" -ge 12 ]; then
+                  echo "RustFS S3/Admin endpoint did not become reachable" >&2
+                  exit 1
+                fi
+                echo "Waiting for RustFS endpoint (attempt $attempt)"
+                sleep 5
+                attempt=$((attempt + 1))
+              done
+
+              cat >/tmp/longhorn-system-readwrite.json <<'POLICY'
+              {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Action": ["s3:*"],
+                    "Resource": [
+                      "arn:aws:s3:::longhorn-system",
+                      "arn:aws:s3:::longhorn-system/*"
+                    ]
+                  }
+                ]
+              }
+              POLICY
+              if ! rc admin policy info target-rustfs longhorn-system-readwrite \
+                --json >/dev/null 2>&1; then
+                rc admin policy create target-rustfs longhorn-system-readwrite \
+                  /tmp/longhorn-system-readwrite.json --json -q >/dev/null
+                echo "Created bucket-scoped Longhorn policy"
+              fi
+              if ! rc admin user info target-rustfs longhorn-system \
+                --json >/dev/null 2>&1; then
+                rc admin user add target-rustfs longhorn-system \
+                  --secret-from-env parent_longhorn_system_secret \
+                  --json -q >/dev/null
+                echo "Created Longhorn IAM user"
+              fi
+              rc admin policy attach target-rustfs longhorn-system-readwrite \
+                --user longhorn-system --json -q >/dev/null
+              if ! rc admin service-account info target-rustfs \
+                NVTFMDW2XNGN51CYCIOS --json >/dev/null 2>&1; then
+                rc admin service-account create target-rustfs \
+                  NVTFMDW2XNGN51CYCIOS \
+                  --secret-from-env app_longhorn_system_secret \
+                  --user longhorn-system --name longhorn-backup \
+                  --description "Longhorn backup target" --json -q >/dev/null
+                echo "Created Longhorn service account"
+              fi
+
+              rc alias set longhorn-policy-probe "$endpoint" \
+                NVTFMDW2XNGN51CYCIOS "$app_longhorn_system_secret" \
+                --json -q >/dev/null
+              attempt=1
+              until rc bucket list longhorn-policy-probe/longhorn-system \
+                --json >/dev/null 2>&1; do
+                if [ "$attempt" -ge 12 ]; then
+                  echo "Longhorn service account could not list its bucket" >&2
+                  exit 1
+                fi
+                sleep 5
+                attempt=$((attempt + 1))
+              done
+              if rc bucket list longhorn-policy-probe/dropper \
+                --json >/dev/null 2>&1; then
+                echo "Longhorn credential unexpectedly accessed dropper" >&2
+                exit 1
+              fi
+              echo "Verified Longhorn bucket access is isolated"
+          env:
+            - name: HOME
+              value: /tmp
+          envFrom:
+            - secretRef:
+                name: rustfs-longhorn-backup-root
+            - secretRef:
+                name: rustfs-longhorn-backup-iam
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsGroup: 101
+            runAsNonRoot: true
+            runAsUser: 100
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault

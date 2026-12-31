@@ -1,0 +1,44 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: rustfs-longhorn-backup-ingress
+  namespace: rustfs-longhorn-backup
+spec:
+  podSelector:
+    matchLabels:
+      app: rustfs-longhorn-backup
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: longhorn-system
+          podSelector:
+            matchLabels:
+              app: longhorn-manager
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: longhorn-system
+          podSelector:
+            matchLabels:
+              longhorn.io/managed-by: longhorn-manager
+      ports:
+        - protocol: TCP
+          port: 9000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: minio-longhorn-backup
+          podSelector:
+            matchLabels:
+              app: rustfs-longhorn-backup-migration
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: rustfs-longhorn-backup
+          podSelector:
+            matchLabels:
+              app: rustfs-longhorn-iam-bootstrap
+      ports:
+        - protocol: TCP
+          port: 9000
