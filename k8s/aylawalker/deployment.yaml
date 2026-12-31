@@ -129,6 +129,8 @@ kind: Pod
 metadata:
   name: watch
   namespace: aylawalker
+  labels:
+    app: aylawalker-watch
   annotations:
     minio-last-rotated: "2025-07-16 08:41:58"
     argocd.argoproj.io/sync-options: Force=true,Replace=true
@@ -137,6 +139,7 @@ spec:
     - name: watch
       image: registry.wayl.one/rhiannonwalker-com:50
       imagePullPolicy: Always
+      command: ["/bin/sh", "-c", "sleep 86400"]
       workingDir: /config/workspace/aylawalker.com/
       # command: ["sleep", "3600"]
       volumeMounts:
