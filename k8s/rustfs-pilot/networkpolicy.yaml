@@ -86,3 +86,25 @@ spec:
       ports:
         - protocol: TCP
           port: 9000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: aylawalker
+          podSelector:
+            matchLabels:
+              app: aylawalker-watch
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: k8s-pages
+          podSelector:
+            matchLabels:
+              app: nginx-reverse-proxy
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: k8s-pages-dev
+          podSelector:
+            matchLabels:
+              app: nginx-reverse-proxy
+      ports:
+        - protocol: TCP
+          port: 9000
