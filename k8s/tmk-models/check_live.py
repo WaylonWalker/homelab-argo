@@ -1,0 +1,61 @@
+"""Read-only public release identity check; no cluster credentials or POST.
+
+A ready backend must return its verified manifest_sha256 from the existing
+/readyz JSON before this tool certifies the exact release. The initial
+deployment does not include that field, so asset-only matches remain PARTIAL.
+"""
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+HOST = "https://models.ticklemykeys.com"
+ASSETS = {
+    "/": "frontend/index.html",
+    "/app.js": "frontend/app.js",
+    "/styles.css": "frontend/styles.css",
+    "/42block-top-squooshed.webp": "frontend/42block-top-squooshed.webp",
+}
+
+def fetch(path):
+    # No redirects and no state-modifying methods. Bound response sizes.
+    raw = subprocess.check_output(["curl","--max-time","20","--max-filesize","5242880",
+                                   "-sS","-w","\n%{http_code}",HOST+path],timeout=25)
+    data,status=raw.rsplit(b"\n",1)
+    if status != b"200":
+        raise ValueError(f"{path} returned HTTP {status.decode()}")
+    return data
+
+def verify(raw, get=fetch):
+    spec=json.loads(raw)
+    expected=hashlib.sha256(raw).hexdigest()
+    ready=json.loads(get("/readyz"))
+    if ready.get("status")!="ready":
+        raise ValueError("Live readiness gate has not passed")
+    if ready.get("manifest_sha256") not in (None,expected):
+        raise ValueError("Live backend reports a different release")
+    if json.loads(get("/healthz")).get("status")!="ok":
+        raise ValueError("Live health check failed")
+    for route,rel in ASSETS.items():
+        if hashlib.sha256(get(route)).hexdigest()!=spec["files"][rel]:
+            raise ValueError("Live asset digest mismatch: "+route)
+    if not ready.get("manifest_sha256"):
+        return False, f"PARTIAL: ready and four assets match {expected}; backend identity field absent"
+    return True, f"LIVE_RELEASE_OK commit={spec['commit']} manifest_sha256={expected}"
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("manifest",type=Path)
+    a=p.parse_args()
+    try:
+        ok,message=verify(a.manifest.read_bytes())
+        print(message)
+        return 0 if ok else 2
+    except (ValueError,KeyError,OSError,subprocess.CalledProcessError,subprocess.TimeoutExpired) as exc:
+        print("LIVE_RELEASE_HOLD:",exc,file=sys.stderr)
+        return 1
+
+if __name__=="__main__":
+    sys.exit(main())
