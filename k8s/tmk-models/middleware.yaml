@@ -1,0 +1,36 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: tmk-models-public
+spec:
+  chain:
+    middlewares:
+      - name: tmk-models-rate
+      - name: tmk-models-inflight
+      - name: tmk-models-body
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: tmk-models-rate
+spec:
+  rateLimit:
+    average: 25
+    burst: 50
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: tmk-models-body
+spec:
+  buffering:
+    maxRequestBodyBytes: 4096
+    memRequestBodyBytes: 4096
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: tmk-models-inflight
+spec:
+  inFlightReq:
+    amount: 12

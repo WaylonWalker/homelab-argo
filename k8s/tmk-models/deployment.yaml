@@ -1,0 +1,134 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tmk-models
+  labels:
+    app.kubernetes.io/name: tmk-models
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate # Single SQLite and cache writer, on a RWO volume.
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tmk-models
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tmk-models
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: falcon3
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          # Same already-authorized image as the TMK site builder; no key mounted.
+          image: ghcr.io/waylonwalker/markata-go-builder:sha-50eac02
+          imagePullPolicy: IfNotPresent
+          command:
+            - python3
+            - -c
+            - |
+              import hashlib, json, os, pathlib, re, stat, sys
+              if sys.version_info < (3, 10):
+                  raise SystemExit("Python 3.10+ required")
+              root = pathlib.Path("/app")
+              raw = (root / "release.json").read_bytes()
+              expected = os.environ["TMK_MODELS_MANIFEST_SHA256"]
+              if not re.fullmatch(r"[0-9a-f]{64}", expected) or hashlib.sha256(raw).hexdigest() != expected:
+                  raise SystemExit("release manifest SHA mismatch")
+              spec = json.loads(raw)
+              if spec["commit"] != os.environ["TMK_MODELS_RELEASE_COMMIT"]:
+                  raise SystemExit("release commit mismatch")
+              for rel, checksum in spec["files"].items():
+                  p = root / rel
+                  if not p.is_relative_to(root) or ".." in pathlib.PurePosixPath(rel).parts:
+                      raise SystemExit("invalid release file path")
+                  if not stat.S_ISREG(p.lstat().st_mode) or p.stat().st_size > 5 * 1024 * 1024:
+                      raise SystemExit("invalid release file")
+                  if hashlib.sha256(p.read_bytes()).hexdigest() != checksum:
+                      raise SystemExit("release file SHA mismatch")
+              os.execv(sys.executable, [sys.executable, "/app/backend/server.py"])
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: TMK_MODELS_RELEASE_COMMIT
+              value: d968850d4cd356febdabd970ce86efbd48ee5815
+            - name: TMK_MODELS_MANIFEST_SHA256
+              value: cd6c8b251df3ebfa71d1481a22778e2afa4d10efc32d7744f2e3cab8a79628a2
+            - name: TMK_MODELS_PUBLIC_PREVIEW
+              value: "1"
+            - name: TMK_MODELS_BIND
+              value: 0.0.0.0
+            - name: TMK_MODELS_PORT
+              value: "8080"
+            - name: TMK_MODELS_DATA_DIR
+              value: /data
+            - name: TMK_MODELS_WEB_DIR
+              value: /app/frontend
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: PYTHONUNBUFFERED
+              value: "1"
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+            timeoutSeconds: 2
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+              ephemeral-storage: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+              ephemeral-storage: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: runtime
+              mountPath: /app
+              readOnly: true
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: runtime
+          hostPath:
+            # Exact staged source commit directory, never a moving symlink.
+            path: /mnt/main/walkershare/waylon/tmk-models-runtime/d968850d4cd356febdabd970ce86efbd48ee5815
+            type: Directory
+        - name: data
+          persistentVolumeClaim:
+            claimName: tmk-models-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

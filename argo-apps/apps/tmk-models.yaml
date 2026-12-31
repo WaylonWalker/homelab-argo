@@ -1,0 +1,22 @@
+# Exact source manifest verified at startup; absent stage files leave Pod unready.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tmk-models
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/WaylonWalker/homelab-argo.git
+    targetRevision: main
+    path: k8s/tmk-models
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tmk-models
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - FailOnSharedResource=true
