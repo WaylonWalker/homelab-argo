@@ -16,8 +16,6 @@ spec:
       labels:
         app: rustfs-longhorn-backup-migration
     spec:
-      nodeSelector:
-        zfs-main-pool: "true"
       restartPolicy: Never
       containers:
         - name: sync-longhorn-backups
