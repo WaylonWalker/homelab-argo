@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: rustfs-thoughts-final-sync
+  name: rustfs-thoughts-final-sync-v2
   namespace: rustfs-pilot
   labels:
     app: rustfs-migration
@@ -31,9 +31,21 @@ spec:
               mc alias set target-rustfs \
                 http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000 \
                 "$RUSTFS_ACCESS_KEY" "$RUSTFS_SECRET_KEY" --api S3v4
+              attempt=1
+              until mc ls target-rustfs/thoughts >/dev/null 2>&1; do
+                if [ "$attempt" -ge 12 ]; then
+                  echo "RustFS thoughts bucket did not become reachable" >&2
+                  exit 1
+                fi
+                echo "Waiting for RustFS thoughts bucket (attempt $attempt)"
+                sleep 5
+                attempt=$((attempt + 1))
+              done
+              mc ls source-minio/thoughts >/dev/null
               echo "Final sync of thoughts with the app paused"
               mc mirror --overwrite --remove --retry --summary \
                 source-minio/thoughts target-rustfs/thoughts
+              mc ls target-rustfs/thoughts >/dev/null
           envFrom:
             - secretRef:
                 name: minio-source-credentials

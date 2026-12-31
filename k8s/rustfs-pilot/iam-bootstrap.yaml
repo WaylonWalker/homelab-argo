@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: rustfs-iam-bootstrap-v3
+  name: rustfs-iam-bootstrap-v4
   namespace: rustfs-pilot
   labels:
     app: rustfs-migration
@@ -66,6 +66,7 @@ spec:
                 access_key="$1"
                 secret_env="$2"
                 parent="$3"
+                purpose="${4:-app}"
                 if rc admin service-account info target-rustfs "$access_key" \
                   --json >/dev/null 2>&1; then
                   echo "Service account already exists: $access_key"
@@ -73,7 +74,7 @@ spec:
                 fi
                 rc admin service-account create target-rustfs "$access_key" \
                   --secret-from-env "$secret_env" --user "$parent" \
-                  --name "${parent}-app" \
+                  --name "${parent}-${purpose}" \
                   --description "Migrated from MinIO" --json -q >/dev/null
                 echo "Created service account for: $parent"
               }
@@ -82,7 +83,7 @@ spec:
                 aylawalker-readwrite dropper-readwrite longhorn-system-readwrite \
                 models-backup photoprism-readwrite postiz-readwrite \
                 redis-readwrite shot-readwrite shots-dev-readwrite \
-                waylonwalker-com-readwrite; do
+                waylonwalker-com-readwrite thoughts-readwrite; do
                 ensure_policy "$policy"
               done
 
@@ -95,6 +96,7 @@ spec:
               ensure_user shot parent_shot_secret
               ensure_user shots-dev parent_shots_dev_secret
               ensure_user waylonwalker-com parent_waylonwalker_com_secret
+              ensure_user thoughts parent_thoughts_secret
               ensure_user modelsbkc73df8ef30f28228 app_models_secret
 
               for binding in \
@@ -107,6 +109,7 @@ spec:
                 shot-readwrite:shot \
                 shots-dev-readwrite:shots-dev \
                 waylonwalker-com-readwrite:waylonwalker-com \
+                thoughts-readwrite:thoughts \
                 models-backup:modelsbkc73df8ef30f28228; do
                 policy=${binding%%:*}
                 user=${binding#*:}
@@ -132,6 +135,10 @@ spec:
                 app_shots_dev_secret shots-dev
               ensure_service_account WSYR94YZ9WFPZI6IEWSM \
                 app_waylonwalker_com_secret waylonwalker-com
+              ensure_service_account THTSAPP0RUSTFS000001 \
+                app_thoughts_secret thoughts
+              ensure_service_account THTSLITE0RUSTFS00001 \
+                litestream_thoughts_secret thoughts litestream
 
               for bucket in config-editor k8s-pages mypages shots2; do
                 rc bucket anonymous set-json \
@@ -152,6 +159,14 @@ spec:
                 exit 1
               fi
               echo "Verified the shots credential can access shots and is denied dropper"
+              rc alias set thoughts-policy-probe "$endpoint" \
+                THTSAPP0RUSTFS000001 "$app_thoughts_secret" --json -q >/dev/null
+              rc bucket list thoughts-policy-probe/thoughts --json >/dev/null
+              if rc bucket list thoughts-policy-probe/dropper --json >/dev/null 2>&1; then
+                echo "The thoughts credential unexpectedly accessed dropper" >&2
+                exit 1
+              fi
+              echo "Verified the thoughts credential can access thoughts and is denied dropper"
           env:
             - name: HOME
               value: /tmp
