@@ -134,6 +134,7 @@ spec:
                   if paths | {manifest} != {p for p in spec["files"] if p.startswith("backend/revision-renders/")}:
                       raise RuntimeError("Unexpected revision render paths")
                   expected_urls = {}
+                  details = {}
                   for x in renders:
                       pn, rev, sha = x["part_number"], x["revision"], x["sha256"]
                       path = "backend/revision-renders/" + x["filename"]
@@ -143,12 +144,13 @@ spec:
                       url_path = "/api/v1/artifacts/" + sha
                       expected_urls[pn] = url_path
                       detail = json.loads(get("/api/v1/parts/" + pn))
+                      details[pn] = detail
                       part = detail["part"]
                       if (part["id"],part["revision"],part["render_url"],part["release"],part["geometry_available"],part["status"]) != (pn,rev,url_path,False,False,"engineering-preview"):
                           raise RuntimeError("Revision render incorrectly bound or released")
                       artifact = {"name":x["filename"],"title":x["title"],"sha256":sha,"mime":"image/webp","size_bytes":x["size_bytes"],"url":url_path,"visibility":"public-engineering"}
                       selected = [r for r in detail["revisions"] if r["id"] == rev]
-                      if len(selected)!=1 or selected[0]["artifacts"] != [artifact] or any(r["artifacts"] for r in detail["revisions"] if r["id"]!=rev):
+                      if len(selected)!=1 or [a for a in selected[0]["artifacts"] if a["mime"] == "image/webp"] != [artifact] or any(r["artifacts"] for r in detail["revisions"] if r["id"]!=rev):
                           raise RuntimeError("Revision artifact binding is not exact")
                       payload,mime = response_bytes(url_path,x["size_bytes"])
                       if mime!="image/webp" or len(payload)!=x["size_bytes"] or hashlib.sha256(payload).hexdigest()!=sha:
@@ -157,30 +159,100 @@ spec:
                       raise RuntimeError("Catalogue has unexpected revision render")
                   if any(p.get("release") is not False or p.get("geometry_available") is not False for p in cat["parts"] if p["id"]!="DEMO-CUBE"):
                       raise RuntimeError("Real geometry or release unexpectedly exposed")
+                  return details
+              def verify_glb_payload(row, url_path):
+                  import struct
+                  payload,mime = response_bytes(url_path,row["size_bytes"])
+                  if mime!="model/gltf-binary" or len(payload)!=row["size_bytes"] or hashlib.sha256(payload).hexdigest()!=row["sha256"]:
+                      raise RuntimeError("GLB response differs from approved bytes")
+                  if struct.unpack_from("<4sII",payload)!=(b"glTF",2,len(payload)):
+                      raise RuntimeError("GLB header mismatch")
+                  n,kind=struct.unpack_from("<I4s",payload,12)
+                  if not (0<n<=16384 and n%4==0 and kind==b"JSON" and 28+n<=len(payload)):
+                      raise RuntimeError("GLB JSON chunk mismatch")
+                  doc=json.loads(payload[20:20+n])
+                  blen,bkind=struct.unpack_from("<I4s",payload,20+n)
+                  a=doc["accessors"][0]
+                  if (bkind!=b"BIN\x00" or blen!=row["triangles"]*36 or len(payload)!=28+n+blen or
+                      a["count"]!=row["triangles"]*3 or [a["min"],a["max"]]!=row["bounds_m"] or
+                      a["componentType"]!=5126 or a["type"]!="VEC3" or "uri" in doc["buffers"][0]):
+                      raise RuntimeError("GLB triangle count, bounds or self-contained structure mismatch")
+              def verify_native_previews(details):
+                  manifest="backend/native-previews/manifest.json"
+                  doc=json.loads((root/manifest).read_bytes())
+                  approved={
+                      ("TMK-1011","R01"):"313b6b02d5c8c26a966f22344972e7957624c8dbf3db4627b3991a9e05af6158",
+                      ("TMK-1013","R01"):"f1f02d869f8d856a7abbbcc8a022a269f40bd041598387c15d4f2910fdf0e99d",
+                      ("TMK-1061","R01"):"45d7707c855f9d119c1480dee2be8233abb5857d8d35e36bbcc76572f05c4c21",
+                      ("TMK-2011","R01"):"45cfd8193f71f58547153c3c8d86a3fc718ce45ef1a50167d08b541f8dae9e76"}
+                  rows=doc["previews"]
+                  if doc["schema"]!="tmk.models.native-interactive-previews.v1" or len(rows)!=4 or {(x["part_number"],x["revision"]):x["sha256"] for x in rows}!=approved:
+                      raise RuntimeError("Unapproved real interactive preview")
+                  paths={"backend/native-previews/"+x["filename"] for x in rows}
+                  if paths|{manifest}!={p for p in spec["files"] if p.startswith("backend/native-previews/")}:
+                      raise RuntimeError("Unexpected native preview files")
+                  expected_pairs=set(approved)
+                  static=json.loads((root/"backend/revision-renders/manifest.json").read_bytes())["renders"]
+                  for x in static:
+                      pn,rev=x["part_number"],x["revision"]
+                      detail=details[pn]
+                      current=next(r for r in detail["revisions"] if r["id"]==rev)
+                      models=[a for a in current["artifacts"] if a["mime"]=="model/gltf-binary"]
+                      if (pn,rev) not in expected_pairs:
+                          if len(current["artifacts"])!=1 or models: raise RuntimeError("Unexpected additional render")
+                          continue
+                      row=next(r for r in rows if (r["part_number"],r["revision"])==(pn,rev))
+                      digest=row["sha256"];url_path="/api/v1/artifacts/"+digest
+                      path="backend/native-previews/"+row["filename"]
+                      if (spec["files"][path]!=digest or row["mime"]!="model/gltf-binary" or
+                          (root/path).stat().st_size!=row["size_bytes"] or row["public_approved"] is not True or row["print_release"] is not False):
+                          raise RuntimeError("Native preview manifest pin or approval mismatch")
+                      known={k:row[k] for k in ("title","sha256","mime","size_bytes","preview_kind","chord_tolerance_mm","sampled_max_deviation_mm","triangles")}
+                      known.update(name=row["filename"],url=url_path,visibility="public-engineering")
+                      if models!=[known] or len(current["artifacts"])!=2 or detail["part"]["release"] is not False or detail["part"]["geometry_available"] is not False or any(r["artifacts"] for r in detail["revisions"] if r["id"]!=rev):
+                          raise RuntimeError("Native preview selected revision binding mismatch")
+                      verify_glb_payload(row,url_path)
+                  # Exact pinned synthetic demo, never a real printable part.
+                  diag=json.loads((root/"backend/diagnostic-preview/manifest.json").read_bytes())
+                  row=diag["asset"];url_path="/api/v1/artifacts/"+row["sha256"]
+                  if (diag["part_id"],diag["revision_id"],diag["approval"],row["sha256"],row["size_bytes"])!=("DEMO-CUBE","fixture-1",{"print_release":False,"public_approved":False,"visibility":"diagnostic"},"1de227959c0047b129c8d55a36e358e08f1b1b174f03cb4fc69461c65dde3beb",944):
+                      raise RuntimeError("Synthetic diagnostic scope mismatch")
+                  detail=json.loads(get("/api/v1/parts/DEMO-CUBE"))
+                  expected={"name":row["name"],"title":"Synthetic 3D preview","mime":row["mime"],"sha256":row["sha256"],"size_bytes":row["size_bytes"],"url":url_path,"visibility":"diagnostic"}
+                  models=[a for r in detail["revisions"] if r["id"]=="fixture-1" for a in r["artifacts"] if a["mime"]=="model/gltf-binary"]
+                  if detail["part"]["release"] is not False or detail["part"]["status"]!="diagnostic" or models!=[expected]:
+                      raise RuntimeError("Synthetic GLB is not the diagnostic fixture")
+                  verify_glb_payload(row,url_path)
               def verify_documents():
-                  shell = (root/"frontend/index.html").read_bytes()
-                  # The reviewed document server changes only exact metadata
-                  # placeholders; static shell hashes and served root differ.
-                  if b'<link rel="canonical" href="https://models.ticklemykeys.com/">' not in shell:
-                      raise RuntimeError("Reviewed document shell placeholder missing")
-                  before,after = shell.split(b"</head>",1)
-                  before = before.replace(b'<meta name="description" content="Browse Tickle My Keys model families, part revisions and published studies.">',b"").replace(b'<link rel="canonical" href="https://models.ticklemykeys.com/">',b"")
-                  before += b'<meta name="description" content="Browse registered keyboard families, part revisions, and published engineering studies from Tickle My Keys."><link rel="canonical" href="https://models.ticklemykeys.com/">'
-                  if get("/") != before+b"</head>"+after:
-                      raise RuntimeError("Candidate root document differs from reviewed shell projection")
-                  for path in ("/families/calibration","/parts/TMK-9005","/parts/TMK-9006"):
-                      data,mime = response_bytes(path)
-                      if mime!="text/html" or (b'<link rel="canonical" href="https://models.ticklemykeys.com'+path.encode()+b'">') not in data or data.split(b"</head>",1)[1]!=after:
-                          raise RuntimeError("Candidate document route differs from reviewed shell")
-                  data = get("/parts/TMK-9005?revision=R01")
-                  if b'<meta name="robots" content="noindex,follow">' not in data:
-                      raise RuntimeError("Historical query variant is not noindex")
-                  try:
-                      get("/parts/TMK-0000")
-                  except urllib.error.HTTPError as e:
-                      if e.code != 404: raise
-                  else:
-                      raise RuntimeError("Unknown part document unexpectedly served")
+                  import xml.etree.ElementTree as ET
+                  data,mime=response_bytes("/")
+                  if mime!="text/html" or hashlib.sha256(data).hexdigest()!="f71de4bb7bb0cc10a56af0123a5f20c54c2c3156a35837c983b4104f25ef1bd7":
+                      raise RuntimeError("Candidate root differs from exact approved SSR bytes")
+                  main=data.split(b'<main ',1)[1].split(b'</main>',1)[0]
+                  family_links=set(re.findall(rb'href="/families/([a-z0-9-]+)"',main))
+                  if len(family_links)!=18 or b"diagnostics" in family_links or b"155 registered parts" not in main or b"Loading the model library" in main:
+                      raise RuntimeError("Candidate SSR root navigation unavailable")
+                  for path in ("/families/joined42","/parts/TMK-9005","/parts/TMK-9006","/parts/TMK-1011"):
+                      data,mime=response_bytes(path)
+                      if mime!="text/html" or b'<link rel="canonical" href="https://models.ticklemykeys.com'+path.encode()+b'">' not in data or b'aria-busy="false"' not in data or b"Loading the model library" in data:
+                          raise RuntimeError("SSR canonical document unavailable")
+                      if path.startswith("/parts/"):
+                          if b"Hold" not in data or b"not released for printing" not in data or b'property="og:image"' not in data:
+                              raise RuntimeError("SSR selected revision status/preview missing")
+                      elif b'href="/parts/TMK-' not in data:
+                          raise RuntimeError("SSR family part links missing")
+                  historical=get("/parts/TMK-9005?revision=R01")
+                  if b'<meta name="robots" content="noindex,follow">' not in historical or b'property="og:image"' in historical or b"No revision render published." not in historical:
+                      raise RuntimeError("SSR historical render leaked")
+                  sitemap=ET.fromstring(get("/sitemap.xml"))
+                  locs=[x.text for x in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+                  if len(locs)!=174 or len(set(locs))!=174 or any("DEMO-CUBE" in x or "diagnostics" in x or "?" in x for x in locs):
+                      raise RuntimeError("Canonical sitemap membership unexpected")
+                  for path in ("/parts/TMK-0000","/parts/TMK-1011?revision=R02"):
+                      try: get(path)
+                      except urllib.error.HTTPError as exc:
+                          if exc.code!=404: raise
+                      else: raise RuntimeError("Unknown part/revision document unexpectedly served")
               try:
                   for _ in range(40):
                       if proc.poll() is not None:
@@ -205,12 +277,15 @@ spec:
                   profiles = json.loads(get("/api/v1/profiles", 65536))["profiles"]
                   if len(profiles) != 1 or profiles[0].get("ready_for_print") is not False:
                       raise RuntimeError("Expected diagnostic-only profile")
+                  if "backend/native-previews/manifest.json" in spec["files"] and "backend/revision-renders/manifest.json" not in spec["files"]:
+                      raise RuntimeError("Native previews require static revision manifest")
                   if "backend/revision-renders/manifest.json" in spec["files"]:
-                      verify_revision_renders(cat)
+                      details=verify_revision_renders(cat)
+                      verify_native_previews(details)
                       verify_documents()
                   elif hashlib.sha256(get("/")).hexdigest() != spec["files"]["frontend/index.html"]:
                       raise RuntimeError("Candidate HTML differs from reviewed bytes")
-                  for rel in ("frontend/app.js", "frontend/styles.css", "frontend/42block-top-squooshed.webp"):
+                  for rel in ("frontend/app.js", "frontend/styles.css", "frontend/42block-top-squooshed.webp") + (("frontend/preview3d.mjs",) if "frontend/preview3d.mjs" in spec["files"] else ()):
                       if hashlib.sha256(get("/" + pathlib.Path(rel).name)).hexdigest() != spec["files"][rel]:
                           raise RuntimeError("Candidate asset bytes differ")
                   print("PREFLIGHT_OK commit=" + spec["commit"] + " manifest_sha256=" + expected, flush=True)
@@ -224,9 +299,9 @@ spec:
                           proc.wait(timeout=3)
           env:
             - name: TMK_MODELS_RELEASE_COMMIT
-              value: c88675a6e4d935478c9cac63cddc3b720043a7db
+              value: 5e833b15385e3718264eb9cb92cb834ca9668bc7
             - name: TMK_MODELS_MANIFEST_SHA256
-              value: 265a7d978ebf91bfbb1c8694a749c4d4d6b9fcd8e863ffcbc354377099845097
+              value: 2e6bd2cb0bf39cb6dda3a7f77ace67d4078806ff18ae86642813d820882411fa
             - name: PYTHONDONTWRITEBYTECODE
               value: "1"
             - name: PYTHONUNBUFFERED
@@ -256,7 +331,7 @@ spec:
       volumes:
         - name: runtime
           hostPath:
-            path: /mnt/main/walkershare/waylon/tmk-models-runtime/c88675a6e4d935478c9cac63cddc3b720043a7db
+            path: /mnt/main/walkershare/waylon/tmk-models-runtime/5e833b15385e3718264eb9cb92cb834ca9668bc7
             type: Directory
         - name: fresh-state
           emptyDir:
