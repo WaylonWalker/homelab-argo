@@ -13,15 +13,24 @@ from pathlib import Path, PurePosixPath
 REPO = "git@github.com:ticklemykeys/ticklemykeys.com.git"
 RUNTIME = Path("/runtime")
 SPEC = Path("/config/release.json")
-# The reviewed MVP's explicit runtime file set; do not "copy all" from a private repo.
-ALLOWED = {
-    "backend/server.py", "backend/catalog-preview.json",
-    "frontend/index.html", "frontend/app.js", "frontend/styles.css",
-    "frontend/workshop-fonts.css", "frontend/workshop-grain.svg",
-    "frontend/tmk-mark.png", "frontend/workshop-display.woff",
-    "frontend/workshop-display-black.woff", "frontend/fraunces-OFL.txt",
-    "frontend/jost-OFL.txt", "frontend/42block-top-squooshed.webp",
-}
+# Explicit root-reviewed paths. This tracked JSON becomes a Job ConfigMap input.
+def read_allowlist(path):
+    names = json.loads(path.read_text())
+    if (not isinstance(names, list) or not names or len(names) > 100 or
+        not all(isinstance(name,str) for name in names) or len(names) != len(set(names))):
+        raise ValueError("Invalid runtime allowlist")
+    for name in names:
+        p = PurePosixPath(name)
+        if (p.is_absolute() or str(p)!=name or
+            len(p.parts)<2 or p.parts[0] not in ("backend","frontend") or
+            any(part.startswith(".") or part in ("..",".") for part in p.parts)):
+            raise ValueError("Unsafe runtime allowlist path")
+    required={"backend/server.py","backend/catalog-preview.json","frontend/index.html"}
+    if not required.issubset(set(names)):
+        raise ValueError("Mandatory runtime files missing from approved allowlist")
+    return set(names)
+
+ALLOWED = read_allowlist(Path(__file__).with_name("allowlist.json"))
 SHA256 = re.compile(r"[0-9a-f]{64}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 MAX_FILE = 5 * 1024 * 1024
@@ -30,14 +39,16 @@ MAX_TOTAL = 20 * 1024 * 1024
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
-def load_spec(raw):
+def load_spec(raw, allow_subset=False):
     spec = json.loads(raw)
     if set(spec) != {"commit", "prefix", "files"} or not COMMIT.fullmatch(spec["commit"]):
         raise ValueError("A pinned 40-character commit is required")
     prefix = PurePosixPath(spec["prefix"])
     if prefix.is_absolute() or not prefix.parts or ".." in prefix.parts or str(prefix) != spec["prefix"]:
         raise ValueError("Invalid source prefix")
-    if set(spec["files"]) != ALLOWED or not all(SHA256.fullmatch(v) for v in spec["files"].values()):
+    paths=set(spec["files"])
+    approved=bool(paths) and (paths.issubset(ALLOWED) if allow_subset else paths==ALLOWED)
+    if not approved or not all(SHA256.fullmatch(v) for v in spec["files"].values()):
         raise ValueError("Exact complete allowlist and digests required")
     return spec
 
@@ -47,7 +58,7 @@ def regular(path):
 def verify(stage, raw, spec):
     if stage.is_symlink() or not stage.is_dir():
         raise ValueError("Unsafe existing release directory")
-    expected = ALLOWED | {"release.json"}
+    expected = set(spec["files"]) | {"release.json"}
     actual = {str(p.relative_to(stage)) for p in stage.rglob("*") if not p.is_dir() or p.is_symlink()}
     if actual != expected:
         raise ValueError("Unexpected files in staged release")
@@ -108,6 +119,9 @@ def publish(raw, files, root):
             p.parent.chmod(0o755)
             p.write_bytes(data)
             p.chmod(0o644)
+        for directory in temporary.rglob("*"):
+            if directory.is_dir():
+                directory.chmod(0o755)
         (temporary / "release.json").write_bytes(raw)
         (temporary / "release.json").chmod(0o644)
         verify(temporary, raw, spec)

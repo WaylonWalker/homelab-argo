@@ -8,3 +8,5 @@ resources:
   - networkpolicy.yaml
   - pvc.yaml
   - middleware.yaml
+  - preflight-isolation.yaml
+  - preflight.yaml
