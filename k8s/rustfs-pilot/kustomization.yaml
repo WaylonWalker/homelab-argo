@@ -9,6 +9,7 @@ resources:
   - migration-app-writer-final-sync.yaml
   - migration-cnpg-sync.yaml
   - migration-k8s-pages-final-sync.yaml
+  - migration-thoughts-final-sync.yaml
   - migration-objects.yaml
   - minio-source-sealed-secret.yaml
   - networkpolicy.yaml
@@ -30,5 +31,6 @@ configMapGenerator:
       - policies/shot-readwrite.json
       - policies/shots-dev-readwrite.json
       - policies/waylonwalker-com-readwrite.json
+      - policies/thoughts-readwrite.json
 generatorOptions:
   disableNameSuffixHash: true

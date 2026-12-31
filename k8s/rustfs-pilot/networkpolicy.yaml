@@ -108,3 +108,13 @@ spec:
       ports:
         - protocol: TCP
           port: 9000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: thoughts
+          podSelector:
+            matchLabels:
+              app: thoughts
+      ports:
+        - protocol: TCP
+          port: 9000
