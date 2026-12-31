@@ -223,9 +223,9 @@ spec:
                           proc.wait(timeout=3)
           env:
             - name: TMK_MODELS_RELEASE_COMMIT
-              value: 670842148a1dc38a1b91d4745c0617c4bf695db0
+              value: 9e0840a2fe14521b477f12525034ffd04d0a9021
             - name: TMK_MODELS_MANIFEST_SHA256
-              value: dd68c26b47505c5b3d914978845d31facaba0e9889c8f94b2140679a639b5a19
+              value: 65b47d80a0686caee97ae397db7712ad2d41a94fbd8f1743e59a90253e6eaf08
             - name: PYTHONDONTWRITEBYTECODE
               value: "1"
             - name: PYTHONUNBUFFERED
@@ -255,7 +255,7 @@ spec:
       volumes:
         - name: runtime
           hostPath:
-            path: /mnt/main/walkershare/waylon/tmk-models-runtime/670842148a1dc38a1b91d4745c0617c4bf695db0
+            path: /mnt/main/walkershare/waylon/tmk-models-runtime/9e0840a2fe14521b477f12525034ffd04d0a9021
             type: Directory
         - name: fresh-state
           emptyDir:

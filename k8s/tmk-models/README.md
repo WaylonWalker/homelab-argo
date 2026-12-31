@@ -2,7 +2,7 @@
 
 Only merge a reviewed release with its immutable source commit and all
 exact file hashes pinned. The current manifest and mount are pinned to
-source commit `670842148a1dc38a1b91d4745c0617c4bf695db0`.
+source commit `9e0840a2fe14521b477f12525034ffd04d0a9021`.
 
 The private source repo remains the existing Tickle My Keys website repository.
 The new, one-shot `tmk-models-source` Argo app runs in the existing
