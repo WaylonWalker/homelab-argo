@@ -8,6 +8,7 @@ resources:
   - migration-app-writer-presync.yaml
   - migration-app-writer-final-sync.yaml
   - migration-cnpg-sync.yaml
+  - migration-k8s-pages-final-sync.yaml
   - migration-objects.yaml
   - minio-source-sealed-secret.yaml
   - networkpolicy.yaml
