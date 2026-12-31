@@ -10,7 +10,7 @@ metadata:
     argocd.argoproj.io/sync-options: Force=true,Replace=true
 spec:
   backoffLimit: 1
-  activeDeadlineSeconds: 86400
+  activeDeadlineSeconds: 604800
   template:
     metadata:
       labels:
