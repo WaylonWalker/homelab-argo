@@ -28,9 +28,9 @@ spec:
           - name: k8s-pages
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # Error Page
             errorPage: "/404.html"
             telemetry:
@@ -41,9 +41,9 @@ spec:
           - name: config-editor
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # Error Page
             errorPage: "/404.html"
             telemetry:
@@ -54,9 +54,9 @@ spec:
           - name: tic-tac-toe
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -66,9 +66,9 @@ spec:
           - name: wwdev
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -79,9 +79,9 @@ spec:
             subdomain: dev
             host: rhiannonwalker.com
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -91,9 +91,9 @@ spec:
           - name: html-share
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: false
@@ -103,9 +103,9 @@ spec:
           - name: ninesui
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -115,9 +115,9 @@ spec:
           - name: ninesui
             host: waylonwalker.com
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -127,9 +127,9 @@ spec:
           - name: stopwatch
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -139,9 +139,9 @@ spec:
           - name: stopwatch
             host: waylonwalker.com
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -151,9 +151,9 @@ spec:
           - name: clock
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -163,9 +163,9 @@ spec:
           - name: clock
             host: waylonwalker.com
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -175,9 +175,9 @@ spec:
           - name: timer
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -187,9 +187,9 @@ spec:
           - name: timer
             host: waylonwalker.com
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -199,9 +199,9 @@ spec:
           - name: dice
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -211,9 +211,9 @@ spec:
           - name: dice
             host: waylonwalker.com
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -223,9 +223,9 @@ spec:
           - name: uuid
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -235,9 +235,9 @@ spec:
           - name: uuid
             host: waylonwalker.com
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -247,9 +247,9 @@ spec:
           - name: b64
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -259,9 +259,9 @@ spec:
           - name: b64
             host: waylonwalker.com
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -271,9 +271,9 @@ spec:
           - name: search
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -283,9 +283,9 @@ spec:
           - name: search
             host: waylonwalker.com
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -296,17 +296,17 @@ spec:
           #   apex: true
           #   host: fluffed-up.com
           #   # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-          #   minioURL: "https://minio.wayl.one"
+          #   storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
           #   # The host header to set when proxying.
-          #   minioHost: "minio.wayl.one"
+          #   storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
           #   errorPage: "/404.html"
           - name: aylawalker
             apex: true
             host: aylawalker.com
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: false
@@ -316,9 +316,9 @@ spec:
           - name: qrcode
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true
@@ -328,9 +328,9 @@ spec:
           - name: qrcode
             host: waylonwalker.com
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             errorPage: "/404.html"
             telemetry:
               enabled: true

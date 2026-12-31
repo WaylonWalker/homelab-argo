@@ -51,7 +51,6 @@ server {
 
     resolver 1.1.1.1 valid=300s ipv6=off;
     proxy_hide_header x-amz-request-id;
-    proxy_hide_header x-minio-deployment-id;
 
     location ~ ^([^.?]*[^/])$ {
         return 301 $1/;
@@ -62,8 +61,8 @@ server {
         rewrite ^/(.+)/$ /{{ $.Values.bucket }}/{{ .name }}/$1/index.html break;
         rewrite ^/(.+)$ /{{ $.Values.bucket }}/{{ .name }}/$1 break;
 
-        proxy_pass {{ .minioURL }}/{{ $.Values.bucket }}/{{ .name }};
-        proxy_set_header Host {{ .minioHost }};
+        proxy_pass {{ .storageURL }}/{{ $.Values.bucket }}/{{ .name }};
+        proxy_set_header Host {{ .storageHost }};
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;

@@ -26,9 +26,9 @@ spec:
           - name: k8s-pages-dev
             host: wayl.one
             # URL to which the proxy_pass should direct traffic. (Include protocol and path)
-            minioURL: "https://minio.wayl.one"
+            storageURL: "http://rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # The host header to set when proxying.
-            minioHost: "minio.wayl.one"
+            storageHost: "rustfs-pilot.rustfs-pilot.svc.cluster.local:9000"
             # Error Page
             errorPage: "/404.html"
             telemetry:
