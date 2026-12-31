@@ -86,7 +86,8 @@ spec:
             fetchImage:
               tag: sha-5409771
             builderImage:
-              tag: sha-5409771
+              name: ghcr.io/waylonwalker/markata-go-site-builder
+              tag: sha-eb987be
             fast: false
             successfulJobsHistoryLimit: 3
             failedJobsHistoryLimit: 3
