@@ -8,3 +8,4 @@ configMapGenerator:
     files:
       - publish.py
       - release.json
+      - allowlist.json
