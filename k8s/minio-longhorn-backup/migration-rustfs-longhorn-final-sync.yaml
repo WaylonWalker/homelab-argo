@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: rustfs-longhorn-backup-final-sync
+  name: rustfs-longhorn-backup-final-sync-v2
   namespace: minio-longhorn-backup
   labels:
     app: rustfs-longhorn-backup-migration
@@ -69,7 +69,7 @@ spec:
                 name: rustfs-longhorn-backup-migration-secret
           resources:
             requests:
-              cpu: 10m
+              cpu: 1m
               memory: 256Mi
             limits:
               cpu: "2"
