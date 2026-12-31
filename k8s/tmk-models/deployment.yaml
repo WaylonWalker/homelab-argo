@@ -62,9 +62,9 @@ spec:
               containerPort: 8080
           env:
             - name: TMK_MODELS_RELEASE_COMMIT
-              value: 7e02470c0ef0f3fa48154a1c1f73a618a84ecfb5
+              value: 670842148a1dc38a1b91d4745c0617c4bf695db0
             - name: TMK_MODELS_MANIFEST_SHA256
-              value: 3183744accfcbf2fd13f991aea1fe1eb155ec170a6041e3b8138c014c9798606
+              value: dd68c26b47505c5b3d914978845d31facaba0e9889c8f94b2140679a639b5a19
             - name: TMK_MODELS_PUBLIC_PREVIEW
               value: "1"
             - name: TMK_MODELS_BIND
@@ -124,7 +124,7 @@ spec:
         - name: runtime
           hostPath:
             # Exact staged source commit directory, never a moving symlink.
-            path: /mnt/main/walkershare/waylon/tmk-models-runtime/7e02470c0ef0f3fa48154a1c1f73a618a84ecfb5
+            path: /mnt/main/walkershare/waylon/tmk-models-runtime/670842148a1dc38a1b91d4745c0617c4bf695db0
             type: Directory
         - name: data
           persistentVolumeClaim:

@@ -119,6 +119,67 @@ spec:
                       seen.add(sha)
                   if seen!=set(files):
                       raise RuntimeError("Missing editorial image")
+              def verify_revision_renders(cat):
+                  manifest = "backend/revision-renders/manifest.json"
+                  if manifest not in spec["files"]:
+                      return
+                  document = json.loads((root / manifest).read_bytes())
+                  renders = document["renders"]
+                  if document["schema"] != "tmk.models.revision-renders.v1" or len(renders) != 2:
+                      raise RuntimeError("Unexpected revision render manifest")
+                  approved = {("TMK-9005","R02"),("TMK-9006","R04")}
+                  if {(x["part_number"],x["revision"]) for x in renders} != approved:
+                      raise RuntimeError("Revision preview pair mismatch")
+                  paths = {"backend/revision-renders/" + x["filename"] for x in renders}
+                  if paths | {manifest} != {p for p in spec["files"] if p.startswith("backend/revision-renders/")}:
+                      raise RuntimeError("Unexpected revision render paths")
+                  expected_urls = {}
+                  for x in renders:
+                      pn, rev, sha = x["part_number"], x["revision"], x["sha256"]
+                      path = "backend/revision-renders/" + x["filename"]
+                      if spec["files"][path] != sha or x["mime"] != "image/webp" or (root/path).stat().st_size != x["size_bytes"]:
+                          raise RuntimeError("Revision render pin mismatch")
+                      url_path = "/api/v1/artifacts/" + sha
+                      expected_urls[pn] = url_path
+                      detail = json.loads(get("/api/v1/parts/" + pn))
+                      part = detail["part"]
+                      if (part["id"],part["revision"],part["render_url"],part["release"],part["geometry_available"],part["status"]) != (pn,rev,url_path,False,False,"engineering-preview"):
+                          raise RuntimeError("Revision render incorrectly bound or released")
+                      artifact = {"name":x["filename"],"title":x["title"],"sha256":sha,"mime":"image/webp","size_bytes":x["size_bytes"],"url":url_path,"visibility":"public-engineering"}
+                      selected = [r for r in detail["revisions"] if r["id"] == rev]
+                      if len(selected)!=1 or selected[0]["artifacts"] != [artifact] or any(r["artifacts"] for r in detail["revisions"] if r["id"]!=rev):
+                          raise RuntimeError("Revision artifact binding is not exact")
+                      payload,mime = response_bytes(url_path,x["size_bytes"])
+                      if mime!="image/webp" or len(payload)!=x["size_bytes"] or hashlib.sha256(payload).hexdigest()!=sha:
+                          raise RuntimeError("Revision image response differs from approved bytes")
+                  if {p["id"]:p["render_url"] for p in cat["parts"] if p.get("render_url")} != expected_urls:
+                      raise RuntimeError("Catalogue has unexpected revision render")
+                  if any(p.get("release") is not False or p.get("geometry_available") is not False for p in cat["parts"] if p["id"]!="DEMO-CUBE"):
+                      raise RuntimeError("Real geometry or release unexpectedly exposed")
+              def verify_documents():
+                  shell = (root/"frontend/index.html").read_bytes()
+                  # The reviewed document server changes only exact metadata
+                  # placeholders; static shell hashes and served root differ.
+                  if b'<link rel="canonical" href="https://models.ticklemykeys.com/">' not in shell:
+                      raise RuntimeError("Reviewed document shell placeholder missing")
+                  before,after = shell.split(b"</head>",1)
+                  before = before.replace(b'<meta name="description" content="Browse Tickle My Keys model families, part revisions and published studies.">',b"").replace(b'<link rel="canonical" href="https://models.ticklemykeys.com/">',b"")
+                  before += b'<meta name="description" content="Browse registered keyboard families, part revisions, and published engineering studies from Tickle My Keys."><link rel="canonical" href="https://models.ticklemykeys.com/">'
+                  if get("/") != before+b"</head>"+after:
+                      raise RuntimeError("Candidate root document differs from reviewed shell projection")
+                  for path in ("/families/calibration","/parts/TMK-9005","/parts/TMK-9006"):
+                      data,mime = response_bytes(path)
+                      if mime!="text/html" or (b'<link rel="canonical" href="https://models.ticklemykeys.com'+path.encode()+b'">') not in data or data.split(b"</head>",1)[1]!=after:
+                          raise RuntimeError("Candidate document route differs from reviewed shell")
+                  data = get("/parts/TMK-9005?revision=R01")
+                  if b'<meta name="robots" content="noindex,follow">' not in data:
+                      raise RuntimeError("Historical query variant is not noindex")
+                  try:
+                      get("/parts/TMK-0000")
+                  except urllib.error.HTTPError as e:
+                      if e.code != 404: raise
+                  else:
+                      raise RuntimeError("Unknown part document unexpectedly served")
               try:
                   for _ in range(40):
                       if proc.poll() is not None:
@@ -143,7 +204,10 @@ spec:
                   profiles = json.loads(get("/api/v1/profiles", 65536))["profiles"]
                   if len(profiles) != 1 or profiles[0].get("ready_for_print") is not False:
                       raise RuntimeError("Expected diagnostic-only profile")
-                  if hashlib.sha256(get("/")).hexdigest() != spec["files"]["frontend/index.html"]:
+                  if "backend/revision-renders/manifest.json" in spec["files"]:
+                      verify_revision_renders(cat)
+                      verify_documents()
+                  elif hashlib.sha256(get("/")).hexdigest() != spec["files"]["frontend/index.html"]:
                       raise RuntimeError("Candidate HTML differs from reviewed bytes")
                   for rel in ("frontend/app.js", "frontend/styles.css", "frontend/42block-top-squooshed.webp"):
                       if hashlib.sha256(get("/" + pathlib.Path(rel).name)).hexdigest() != spec["files"][rel]:
@@ -159,9 +223,9 @@ spec:
                           proc.wait(timeout=3)
           env:
             - name: TMK_MODELS_RELEASE_COMMIT
-              value: 7e02470c0ef0f3fa48154a1c1f73a618a84ecfb5
+              value: 670842148a1dc38a1b91d4745c0617c4bf695db0
             - name: TMK_MODELS_MANIFEST_SHA256
-              value: 3183744accfcbf2fd13f991aea1fe1eb155ec170a6041e3b8138c014c9798606
+              value: dd68c26b47505c5b3d914978845d31facaba0e9889c8f94b2140679a639b5a19
             - name: PYTHONDONTWRITEBYTECODE
               value: "1"
             - name: PYTHONUNBUFFERED
@@ -191,7 +255,7 @@ spec:
       volumes:
         - name: runtime
           hostPath:
-            path: /mnt/main/walkershare/waylon/tmk-models-runtime/7e02470c0ef0f3fa48154a1c1f73a618a84ecfb5
+            path: /mnt/main/walkershare/waylon/tmk-models-runtime/670842148a1dc38a1b91d4745c0617c4bf695db0
             type: Directory
         - name: fresh-state
           emptyDir:

@@ -2,7 +2,7 @@
 
 Only merge a reviewed release with its immutable source commit and all
 exact file hashes pinned. The current manifest and mount are pinned to
-source commit `7e02470c0ef0f3fa48154a1c1f73a618a84ecfb5`.
+source commit `670842148a1dc38a1b91d4745c0617c4bf695db0`.
 
 The private source repo remains the existing Tickle My Keys website repository.
 The new, one-shot `tmk-models-source` Argo app runs in the existing
@@ -64,7 +64,7 @@ reviewed commits**. Never selectively sync individual runtime resources:
    ```
 
    Promotion refuses a mismatch or a stage Job/manifest not merged in
-   fetched `origin/main`. Only Deployment and PreSync Job pins change.
+   fetched `origin/main`. Only Deployment and PreSync Job pins change for an unchanged contract; reviewed new contract checks are part of this runtime promotion.
    The release gates do not infer a stage receipt from a successful Git
    merge. The separate source stage must be independently verified by the
    runtime hook before the actual Deployment is applied. Review and merge
@@ -79,7 +79,7 @@ reviewed commits**. Never selectively sync individual runtime resources:
    catalogue and profile, and asset byte hashes. For explicit approved
    editorial WebP files, the catalogue must list exactly the approved
    digests and same-origin artifact URLs; each response must match its
-   staged image/webp MIME, byte length and SHA256. The Job has fresh bounded
+   staged image/webp MIME, byte length and SHA256. The document-route release separately verifies the exact two approved revision image bindings, empty historical artifacts, no real release/geometry, served root metadata projection, canonical family/part routes and a genuine 404. The live checker pins the independently computed served root SHA for this exact source (not the static shell hash). The Job has fresh bounded
    emptyDir state, no credentials/token, no production PVC, no service
    labels, no ingress and no egress. Bounded deadline and retry prevent
    a never-staged candidate from hanging indefinitely. On a failed/missing
