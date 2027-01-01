@@ -250,11 +250,11 @@ spec:
             - name: QUEUE_PROCESSOR_ENABLED
               value: "true"
             - name: QUEUE_PROCESSOR_CONCURRENCY
-              value: "4"
-            - name: RENDER_CONCURRENCY
-              value: "4"
-            - name: POSTPROCESS_CONCURRENCY
               value: "2"
+            - name: RENDER_CONCURRENCY
+              value: "2"
+            - name: POSTPROCESS_CONCURRENCY
+              value: "1"
             - name: OTEL_SDK_DISABLED
               value: "false"
             - name: OTEL_SERVICE_NAME
