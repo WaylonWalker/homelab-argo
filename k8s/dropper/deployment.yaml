@@ -48,6 +48,9 @@ spec:
     - name: "8000"
       port: 8000
       targetPort: 8000
+    - name: metadata
+      port: 9080
+      targetPort: 9080
   selector:
     service: dropper-wayl-one
 ---
@@ -89,6 +92,8 @@ spec:
               python /app/hlab_wellknown.py -- python -m dropper.otel_entrypoint uvicorn dropper.api.main:app --host 0.0.0.0 --port 8000 --workers 1
           ports:
             - containerPort: 8000
+              protocol: TCP
+            - containerPort: 9080
               protocol: TCP
           readinessProbe:
             httpGet:
@@ -231,12 +236,26 @@ spec:
               service:
                 name: dropper-wayl-one
                 port:
+                  number: 9080
+            path: /.well-known/hlab-auth
+            pathType: Exact
+          - backend:
+              service:
+                name: dropper-wayl-one
+                port:
                   number: 8000
             path: /
             pathType: Prefix
     - host: dropper.waylonwalker.com
       http:
         paths:
+          - backend:
+              service:
+                name: dropper-wayl-one
+                port:
+                  number: 9080
+            path: /.well-known/hlab-auth
+            pathType: Exact
           - backend:
               service:
                 name: dropper-wayl-one
