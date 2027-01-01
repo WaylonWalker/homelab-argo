@@ -22,23 +22,20 @@ spec:
               kubernetes.io/metadata.name: longhorn-system
           podSelector:
             matchLabels:
+              longhorn.io/component: instance-manager
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: longhorn-system
+          podSelector:
+            matchLabels:
               longhorn.io/managed-by: longhorn-manager
-      ports:
-        - protocol: TCP
-          port: 9000
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: minio-longhorn-backup
-          podSelector:
-            matchLabels:
-              app: rustfs-longhorn-backup-migration
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: rustfs-longhorn-backup
-          podSelector:
-            matchLabels:
-              app: rustfs-longhorn-iam-bootstrap
+            matchExpressions:
+              - key: recurring-job.longhorn.io
+                operator: In
+                values:
+                  - backup-daily
+                  - backup-weekly
+                  - media-backup-daily
       ports:
         - protocol: TCP
           port: 9000
