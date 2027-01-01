@@ -22,7 +22,7 @@ spec:
           # manually managed longhorn-system Setting for the same values.
           defaultBackupStore:
             backupTarget: s3://longhorn-system@us-east-1/
-            backupTargetCredentialSecret: rustfs-longhorn-backup-secret
+            backupTargetCredentialSecret: minio-longhorn-backup-secret
             pollInterval: 300
   destination:
     server: https://kubernetes.default.svc

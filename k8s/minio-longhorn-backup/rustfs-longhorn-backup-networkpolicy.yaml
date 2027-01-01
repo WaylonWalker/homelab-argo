@@ -25,6 +25,12 @@ spec:
               longhorn.io/component: instance-manager
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: minio-longhorn-backup
+          podSelector:
+            matchLabels:
+              app: rustfs-longhorn-backup-migration
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: longhorn-system
           podSelector:
             matchLabels:
