@@ -84,10 +84,10 @@ spec:
             # Disable the archive-based CronJob because no source archive is configured.
             enabled: false
             fetchImage:
-              tag: sha-5409771
+              tag: sha-1c8be54
             builderImage:
               name: ghcr.io/waylonwalker/markata-go-site-builder
-              tag: sha-eb987be
+              tag: sha-1c8be54
             fast: false
             successfulJobsHistoryLimit: 3
             failedJobsHistoryLimit: 3
