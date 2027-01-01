@@ -10,6 +10,9 @@ spec:
     - name: "8000"
       port: 8000
       targetPort: 8000
+    - name: metadata
+      port: 9080
+      targetPort: 9080
   selector:
     service: dropper-wayl-one
 ---
@@ -73,7 +76,7 @@ spec:
         service: dropper-wayl-one
     spec:
       containers:
-        - image: registry.wayl.one/dropper:0.0.99
+        - image: registry.wayl.one/dropper:0.0.103
           imagePullPolicy: IfNotPresent
           name: dropper-wayl-one
           command:
@@ -82,9 +85,11 @@ spec:
           args:
             - >-
               alembic upgrade head &&
-              python -m dropper.otel_entrypoint uvicorn dropper.api.main:app --host 0.0.0.0 --port 8000 --workers 1
+              python /app/hlab_wellknown.py -- python -m dropper.otel_entrypoint uvicorn dropper.api.main:app --host 0.0.0.0 --port 8000 --workers 1
           ports:
             - containerPort: 8000
+              protocol: TCP
+            - containerPort: 9080
               protocol: TCP
           readinessProbe:
             httpGet:
@@ -188,6 +193,13 @@ spec:
     - host: dropper-dev.wayl.one
       http:
         paths:
+          - backend:
+              service:
+                name: dropper-wayl-one
+                port:
+                  number: 9080
+            path: /.well-known/hlab-auth
+            pathType: Exact
           - backend:
               service:
                 name: dropper-wayl-one
