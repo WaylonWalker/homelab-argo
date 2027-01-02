@@ -41,7 +41,7 @@ build:
   enabled: false
   builderImage:
     name: ghcr.io/waylonwalker/markata-go-builder
-    tag: sha-6b19732
+    tag: sha-fe0e48a
   fast: false
 builderAdmin:
   enabled: true
